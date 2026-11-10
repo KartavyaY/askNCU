@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#87272a">
+  <title>askNCU</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <img class="logo" src="ncu-logo.svg" alt="The NorthCap University" width="47" height="36">
+        <h1 class="wordmark">ask<span>NCU</span></h1>
+      </div>
+      <button type="button" class="icon-btn" id="new-chat" aria-label="Start a new chat" title="New chat" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="empty" id="empty">
+      <p class="empty-lead">Ask about NorthCap University's FAQs and procedures: fees, academic calendar, hostel, scholarships and more.</p>
+      <ul class="examples" aria-label="Example questions">
+        <li><button type="button" class="example">When is course registration for the odd semester?</button></li>
+        <li><button type="button" class="example">What is the annual fee for BCA?</button></li>
+        <li><button type="button" class="example">What hostel facilities does NCU have?</button></li>
+        <li><button type="button" class="example">What scholarships are available?</button></li>
+      </ul>
+    </section>
+
+    <div class="log" id="log" role="log" aria-label="Conversation" aria-live="off"></div>
+    <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+  </main>
+
+  <footer class="composer-wrap">
+    <form class="composer" id="composer" autocomplete="off">
+      <label for="question" class="sr-only">Your question about NCU</label>
+      <textarea id="question" name="question" rows="1" maxlength="1000"
+        placeholder="Ask about NCU fees, dates, rules…" enterkeyhint="send"></textarea>
+      <button type="submit" class="send-btn" id="send" aria-label="Send question" disabled>
+        <svg class="i-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+      </button>
+    </form>
+    <div class="composer-meta">
+      <p class="note">Answers come from official NCU documents. Check the cited source for anything important.</p>
+      <span class="counter" id="counter" aria-live="polite"></span>
+    </div>
+  </footer>
+
+  <script src="lib.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

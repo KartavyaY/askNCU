@@ -56,6 +56,10 @@ class Settings(BaseSettings):
         return self.data_dir / "chroma"
 
     @property
+    def db_path(self) -> Path:
+        return self.data_dir / "askncu.db"
+
+    @property
     def ocr_cache_dir(self) -> Path:
         return self.data_dir / "ocr_cache"
 
