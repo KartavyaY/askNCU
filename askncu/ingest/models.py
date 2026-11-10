@@ -10,6 +10,8 @@ class PageText:
 
     page: int | None  # 1-based page number; None for sources without pages
     text: str
+    key: str | None = None  # stable section key for page-less sources (e.g. heading hash)
+    extraction: str = "text"  # "text", "ocr" (image, verbatim), "ocr-paraphrase"
 
 
 @dataclass(frozen=True)
@@ -17,11 +19,12 @@ class Chunk:
     id: str
     doc_id: str
     text: str
-    source_type: str  # "pdf", "docx", "web", "faq"
-    source: str  # relative file path or URL
+    source_type: str  # "pdf", "docx", "faq"
+    source: str  # file path relative to the sources folder
     title: str
     page: int | None
     content_hash: str
+    extraction: str = "text"  # see PageText.extraction
 
     def metadata(self) -> dict[str, str | int]:
         """Metadata stored next to the vector in Chroma (no None values allowed)."""
@@ -31,6 +34,7 @@ class Chunk:
             "source": self.source,
             "title": self.title,
             "content_hash": self.content_hash,
+            "extraction": self.extraction,
         }
         if self.page is not None:
             meta["page"] = self.page
@@ -42,5 +46,5 @@ def sha256(text: str) -> str:
 
 
 def doc_id_for(source: str) -> str:
-    """Stable ID for a document, derived from its relative path or URL."""
+    """Stable ID for a document, derived from its path relative to the sources folder."""
     return hashlib.sha1(source.encode("utf-8")).hexdigest()[:12]

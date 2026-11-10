@@ -43,8 +43,11 @@ def format_sources(chunks: list[StoredChunk]) -> str:
     # pass itself off as a new source or as the question.
     blocks = []
     for n, c in enumerate(chunks, start=1):
-        label = source_label(c).replace('"', "'")
-        text = c.text.replace("<source", "&lt;source").replace("</source>", "")
+        # Labels can come from FAQ question text: keep them on one line, with no tags.
+        label = " ".join(source_label(c).split())
+        label = label.replace('"', "'").replace("<", "(").replace(">", ")")
+        # Escape every "<" so no casing/spacing variant of a tag can close the block.
+        text = c.text.replace("<", "&lt;")
         blocks.append(f'<source n="{n}" label="{label}">\n{text}\n</source>')
     return "\n\n".join(blocks)
 

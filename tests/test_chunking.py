@@ -42,3 +42,16 @@ def test_chunk_pages_keeps_page_numbers_and_stable_ids():
     )
     assert [(c.id, c.page) for c in chunks] == [("d1:1:0", 1), ("d1:3:0", 3)]
     assert chunks[0].content_hash != chunks[1].content_hash
+
+
+def test_split_table_repeats_header_and_keeps_rows_whole():
+    from askncu.ingest.chunking import _repeat_table_headers
+
+    rows = "\n".join(f"| Course {i} | {i * 1000} |" for i in range(300))
+    text = "Fee table\n| Course | Fee |\n|---|---|\n" + rows
+    pieces = _repeat_table_headers(text, split_text(text, 3200, 480))
+    assert len(pieces) > 1
+    for p in pieces[1:]:
+        lines = p.split("\n")
+        assert lines[:2] == ["| Course | Fee |", "|---|---|"]
+        assert all(ln.startswith("| ") and ln.endswith(" |") for ln in lines[2:])  # whole rows

@@ -218,3 +218,91 @@ def test_groq_stream_skips_empty_choices_and_none_delta(monkeypatch):
     ]
     _groq_with(monkeypatch, lambda **kw: iter(chunks))
     assert list(llm._groq_stream([], make_settings())) == [("", None), ("ok", "stop")]
+
+
+# ---- transcribe_image (Gemini vision) ----
+
+
+def _gemini_generate(monkeypatch, behaviour):
+    fake = SimpleNamespace(models=SimpleNamespace(generate_content=behaviour))
+    monkeypatch.setattr(llm, "_gemini_client", lambda key: fake)
+
+
+def _resp(text, finish="STOP"):
+    return SimpleNamespace(
+        text=text, candidates=[SimpleNamespace(finish_reason=SimpleNamespace(name=finish))]
+    )
+
+
+def test_transcribe_image_returns_text(monkeypatch):
+    seen = {}
+
+    def gen(**kw):
+        seen.update(kw)
+        return _resp("| a | b |")
+
+    _gemini_generate(monkeypatch, gen)
+    assert llm.transcribe_image(b"\x89PNG", "read it", make_settings()) == "| a | b |"
+    assert seen["model"] == "gemini-test"
+    assert seen["contents"][1] == "read it"
+
+
+@pytest.mark.parametrize("code,busy", [(429, True), (503, True), (400, False)])
+def test_transcribe_image_errors(monkeypatch, code, busy):
+    def gen(**kw):
+        raise genai_errors.APIError(code, {"error": {"message": "x", "status": "X"}})
+
+    _gemini_generate(monkeypatch, gen)
+    with pytest.raises(llm.LLMError) as info:
+        llm.transcribe_image(b"\x89PNG", "p", make_settings())
+    assert isinstance(info.value, llm.LLMBusyError) is busy
+
+
+@pytest.mark.parametrize("resp", [_resp(""), _resp("partial | table", "MAX_TOKENS")])
+def test_transcribe_image_empty_or_cut_off_is_error(monkeypatch, resp):
+    _gemini_generate(monkeypatch, lambda **kw: resp)
+    with pytest.raises(llm.LLMError) as info:
+        llm.transcribe_image(b"\x89PNG", "p", make_settings())
+    assert not isinstance(info.value, llm.LLMBusyError)
+
+
+def test_transcribe_image_needs_gemini():
+    with pytest.raises(llm.LLMError, match="GEMINI"):
+        llm.transcribe_image(b"\x89PNG", "p", make_settings(gemini_api_key=""))
+
+
+def test_transcribe_image_recitation_is_blocked_error(monkeypatch):
+    _gemini_generate(monkeypatch, lambda **kw: _resp(None, "RECITATION"))
+    with pytest.raises(llm.LLMBlockedError) as info:
+        llm.transcribe_image(b"\x89PNG", "p", make_settings())
+    assert info.value.reason == "recitation"
+
+
+def test_transcribe_image_prompt_block_is_blocked_error(monkeypatch):
+    resp = SimpleNamespace(
+        text=None, candidates=[], prompt_feedback=SimpleNamespace(block_reason="SAFETY")
+    )
+    _gemini_generate(monkeypatch, lambda **kw: resp)
+    with pytest.raises(llm.LLMBlockedError):
+        llm.transcribe_image(b"\x89PNG", "p", make_settings())
+
+
+def test_transcribe_image_programming_error_is_not_busy(monkeypatch):
+    def gen(**kw):
+        raise TypeError("bad argument")
+
+    _gemini_generate(monkeypatch, gen)
+    with pytest.raises(TypeError):
+        llm.transcribe_image(b"\x89PNG", "p", make_settings())
+
+
+def test_transcribe_image_sends_temperature_zero(monkeypatch):
+    seen = {}
+
+    def gen(**kw):
+        seen.update(kw)
+        return _resp("x")
+
+    _gemini_generate(monkeypatch, gen)
+    llm.transcribe_image(b"\x89PNG", "p", make_settings())
+    assert seen["config"].temperature == 0.0

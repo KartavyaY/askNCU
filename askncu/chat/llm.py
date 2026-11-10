@@ -26,12 +26,39 @@ _BUSY_CODES = {429, 500, 503}
 _TIMEOUT_S = 60
 
 
+def _network_errors() -> tuple[type[BaseException], ...]:
+    """Transport-level errors (timeouts, connection failures) from any HTTP
+    library the SDKs may use."""
+    errors: list[type[BaseException]] = [TimeoutError, ConnectionError]
+    for module in ("httpx", "httpx2", "requests", "aiohttp"):
+        try:
+            mod = __import__(module)
+        except ImportError:
+            continue
+        for name in ("TransportError", "RequestException", "ClientError"):
+            if isinstance(getattr(mod, name, None), type):
+                errors.append(getattr(mod, name))
+    return tuple(errors)
+
+
+_NETWORK_ERRORS = _network_errors()
+
+
 class LLMError(Exception):
     """The LLM call failed for a reason the user can't fix."""
 
 
 class LLMBusyError(LLMError):
     """Rate-limited or overloaded, even after retries and fallbacks."""
+
+
+class LLMBlockedError(LLMError):
+    """The provider refused to produce output (e.g. Gemini's recitation or
+    safety filter). Retrying the same request won't help; rephrasing might."""
+
+    def __init__(self, reason: str):
+        super().__init__(f"output blocked ({reason})")
+        self.reason = reason
 
 
 class LLMStream:
@@ -123,11 +150,9 @@ def _gemini_stream(messages: Messages, s: Settings) -> Iterator[tuple[str, str |
         if exc.code in _BUSY_CODES:
             raise LLMBusyError(f"gemini {exc.code}") from exc
         raise LLMError(f"gemini {exc.code}: {exc.message}") from exc
-    except (LLMError, GeneratorExit):
-        raise
-    except Exception as exc:
-        # Network timeouts / connection errors come from the HTTP library, not
-        # as APIError. Treat them as "unavailable" so the fallback can answer.
+    except _NETWORK_ERRORS as exc:
+        # Timeouts / connection errors come from the HTTP library, not as
+        # APIError. Treat them as "unavailable" so the fallback can answer.
         raise LLMBusyError(f"gemini unreachable: {type(exc).__name__}") from exc
 
 
@@ -193,3 +218,43 @@ def stream_chat(messages: Messages, settings: Settings | None = None) -> LLMStre
         raise LLMError("No LLM provider configured: set GEMINI_* or GROQ_* in .env")
     attempts = [(name, lambda fn=_PROVIDERS[name]: fn(messages, s)) for name in order]
     return LLMStream(attempts)
+
+
+# ---------------------------------------------------------- image → text
+
+
+def transcribe_image(png: bytes, prompt: str, settings: Settings | None = None) -> str:
+    """Ask Gemini to read a page image (used for PDF pages with no text layer).
+
+    Gemini only: none of the configured Groq models accept images.
+    Raises LLMBusyError (retry later) or LLMError.
+    """
+    s = settings or get_settings()
+    if not _configured("gemini", s):
+        raise LLMError("Reading page images needs GEMINI_API_KEY and GEMINI_MODEL in .env")
+    config = genai_types.GenerateContentConfig(max_output_tokens=8000, temperature=0.0)
+    contents = [genai_types.Part.from_bytes(data=png, mime_type="image/png"), prompt]
+    try:
+        client = _gemini_client(s.gemini_api_key.get_secret_value())
+        resp = client.models.generate_content(
+            model=s.gemini_model, contents=contents, config=config
+        )
+    except genai_errors.APIError as exc:
+        if exc.code in _BUSY_CODES:
+            raise LLMBusyError(f"gemini {exc.code}") from exc
+        raise LLMError(f"gemini {exc.code}: {exc.message}") from exc
+    except _NETWORK_ERRORS as exc:
+        raise LLMBusyError(f"gemini unreachable: {type(exc).__name__}") from exc
+
+    feedback = getattr(resp, "prompt_feedback", None)
+    if not resp.candidates and feedback is not None and feedback.block_reason:
+        raise LLMBlockedError(str(getattr(feedback.block_reason, "name", feedback.block_reason)))
+    finish = _gemini_finish(resp.candidates[0].finish_reason) if resp.candidates else None
+    text = (resp.text or "").strip()
+    if finish in ("recitation", "safety", "prohibited_content", "blocklist", "spii"):
+        raise LLMBlockedError(finish)
+    if not text:
+        raise LLMError(f"gemini returned no text for the image (finish={finish})")
+    if finish != "stop":
+        raise LLMError(f"gemini stopped early reading the image (finish={finish})")
+    return text

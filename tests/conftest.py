@@ -83,6 +83,11 @@ def settings(tmp_path: Path) -> Settings:
         _env_file=None,
         data_dir=tmp_path / "data",
         sources_dir=tmp_path / "sources",
+        # Explicitly blank: Settings also reads os.environ, and real keys exported
+        # in the shell must never reach a test.
+        gemini_api_key="",
+        gemini_model="",
+        groq_api_key="",
         groq_model="test-model",
         min_score=0.2,
         chunk_chars=400,
@@ -98,3 +103,15 @@ def store(settings: Settings) -> VectorStore:
 @pytest.fixture
 def embedder() -> FakeEmbedder:
     return FakeEmbedder()
+
+
+@pytest.fixture(autouse=True)
+def _no_real_llm_clients(monkeypatch):
+    """Safety net: any test that would build a real Gemini/Groq client fails."""
+    from askncu.chat import llm
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("tests must not create real LLM clients; fake llm.py instead")
+
+    monkeypatch.setattr(llm, "_gemini_client", forbidden)
+    monkeypatch.setattr(llm, "_groq_client", forbidden)

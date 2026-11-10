@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Provider = Literal["gemini", "groq"]
@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     chunk_chars: int = 3200
     chunk_overlap_chars: int = 480
 
+    # PDF pages with no text layer are read with Gemini vision (cached on disk)
+    pdf_ocr: bool = True
+    ocr_dpi: int = Field(150, ge=72, le=300)
+    ocr_min_interval_s: float = 4.0  # pacing: OCR shares the Gemini free-tier quota
+
     # Chat
     max_question_chars: int = 1000
     max_history_turns: int = 6
@@ -49,6 +54,10 @@ class Settings(BaseSettings):
     @property
     def chroma_dir(self) -> Path:
         return self.data_dir / "chroma"
+
+    @property
+    def ocr_cache_dir(self) -> Path:
+        return self.data_dir / "ocr_cache"
 
     @model_validator(mode="after")
     def _check_chunking(self) -> "Settings":
