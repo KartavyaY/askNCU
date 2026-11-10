@@ -12,7 +12,7 @@ from askncu.ingest.models import PageText
 log = logging.getLogger(__name__)
 
 # Zero-width characters and private-use glyphs (some PDF fonts map ligatures there).
-_INVISIBLE = re.compile(r"[​-‍⁠﻿-]")
+_INVISIBLE = re.compile("[\\u200b-\\u200d\\u2060\\ufeff\\ue000-\\uf8ff]")
 
 
 def _clean(text: str) -> str:
