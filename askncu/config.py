@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     admin_username: str = "admin"
     admin_password_hash: SecretStr = SecretStr("")
     session_secret: SecretStr = SecretStr("")
+    admin_session_hours: float = Field(8, gt=0)
+    max_upload_mb: float = Field(20, gt=0)
 
     # Storage
     data_dir: Path = Path("data")

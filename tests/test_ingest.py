@@ -104,3 +104,27 @@ def test_collection_is_per_embedding_model(settings, embedder):
     ingest(settings.sources_dir, VectorStore(settings.chroma_dir, "model-a"), embedder, settings)
     assert VectorStore(settings.chroma_dir, "model-b").count() == 0
     assert VectorStore(settings.chroma_dir, "model-a").count() == 1
+
+
+def test_uploaded_titles_used_and_documents_summary(settings, store, embedder):
+    import json
+
+    from askncu.ingest.models import doc_id_for
+    from askncu.ingest.run import ingest
+
+    settings.sources_dir.mkdir(parents=True)
+    write_pdf(settings.sources_dir / "3f9a0c1b2d4e5f60.pdf", ["Hostel fees are due in July."])
+    (settings.sources_dir / "faq.csv").write_text(
+        "Question,Answer\nWhen is the library open?,9 to 9\n"
+    )
+    (settings.sources_dir / ".titles.json").write_text(
+        json.dumps({"3f9a0c1b2d4e5f60.pdf": "Hostel Rules 2026"})
+    )
+    report = ingest(settings.sources_dir, store, embedder, settings, ocr=lambda png: None)
+    assert not report.errors, report.errors
+
+    docs = store.documents()
+    pdf = docs[doc_id_for("3f9a0c1b2d4e5f60.pdf")]
+    assert pdf.title == "Hostel Rules 2026" and pdf.chunks == 1 and pdf.indexed_at
+    faq = docs[doc_id_for("faq.csv")]
+    assert faq.source_type == "faq" and faq.chunks == 1

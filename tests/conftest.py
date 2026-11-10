@@ -89,6 +89,8 @@ def settings(tmp_path: Path) -> Settings:
         gemini_model="",
         groq_api_key="",
         groq_model="test-model",
+        admin_password_hash="",
+        session_secret="",
         min_score=0.2,
         chunk_chars=400,
         chunk_overlap_chars=60,

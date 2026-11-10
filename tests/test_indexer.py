@@ -1,0 +1,98 @@
+import threading
+
+import pytest
+
+from askncu.ingest.indexer import Indexer, IndexerBusy
+from askncu.ingest.run import IngestReport
+
+
+def test_sync_run_records_report():
+    ix = Indexer(run=lambda: IngestReport(documents=2, added=5), background=False)
+    assert ix.start() is True
+    st = ix.status()
+    assert not st.running and not st.failed
+    assert st.report["added"] == 5 and "2 documents" in st.summary
+
+
+def test_failure_clears_running():
+    def boom():
+        raise RuntimeError("x")
+
+    ix = Indexer(run=boom, background=False)
+    ix.start()
+    st = ix.status()
+    assert not st.running and st.failed
+
+
+def test_start_while_running_queues_another_run():
+    gate = threading.Event()
+    calls = []
+
+    def run():
+        calls.append(1)
+        if len(calls) == 1:
+            gate.wait(5)
+        return IngestReport()
+
+    ix = Indexer(run=run, background=True)
+    assert ix.start() is True
+    assert ix.running
+    assert ix.start() is False  # queued
+    assert ix.status().queued
+    gate.set()
+    for _ in range(200):
+        if not ix.running:
+            break
+        threading.Event().wait(0.01)
+    assert not ix.running
+    assert len(calls) == 2
+
+
+def test_exclusive_holds_off_runs_and_then_runs_queued():
+    calls = []
+    ix = Indexer(run=lambda: calls.append(1) or IngestReport(), background=False)
+    with ix.exclusive():
+        assert not ix.running  # shown as idle
+        assert ix.start() is False  # queued, not run, while the folder changes
+        assert calls == []
+    assert calls == [1]
+    assert not ix.status().running
+
+
+def test_exclusive_refused_during_a_run():
+    gate = threading.Event()
+    ix = Indexer(run=lambda: gate.wait(5) and IngestReport(), background=True)
+    ix.start()
+    with pytest.raises(IndexerBusy):
+        with ix.exclusive():
+            pass
+    gate.set()
+
+
+def test_exclusive_body_error_clears_state_and_runs_queued():
+    calls = []
+    ix = Indexer(run=lambda: calls.append(1) or IngestReport(), background=False)
+    with pytest.raises(ValueError):
+        with ix.exclusive():
+            ix.start()
+            raise ValueError("boom")
+    assert calls == [1]
+    st = ix.status()
+    assert not st.running and not st.queued
+
+
+def test_failed_thread_start_does_not_stick(monkeypatch):
+    import askncu.ingest.indexer as mod
+
+    class NoThread:
+        def __init__(self, *a, **k):
+            pass
+
+        def start(self):
+            raise RuntimeError("can't start new thread")
+
+    monkeypatch.setattr(mod.threading, "Thread", NoThread)
+    ix = Indexer(run=IngestReport, background=True)
+    with pytest.raises(RuntimeError):
+        ix.start()
+    assert not ix.running and not ix.status().queued

@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 
@@ -32,6 +33,16 @@ class StoredChunk:
     score: float  # cosine similarity, higher is more relevant
 
 
+@dataclass
+class DocSummary:
+    doc_id: str
+    source: str
+    source_type: str
+    title: str  # for FAQ sheets, a question; callers use the file's title instead
+    chunks: int
+    indexed_at: str | None  # ISO time the newest chunk changed; None if indexed before tracking
+
+
 class VectorStore:
     def __init__(self, path: Path, embedding_model: str):
         path.mkdir(parents=True, exist_ok=True)
@@ -50,6 +61,30 @@ class VectorStore:
         got = self._col.get(where={"doc_id": doc_id}, include=["metadatas"])
         return {i: m["content_hash"] for i, m in zip(got["ids"], got["metadatas"], strict=True)}
 
+    def documents(self) -> dict[str, "DocSummary"]:
+        """doc_id -> summary of every indexed document."""
+        got = self._col.get(include=["metadatas"])
+        out: dict[str, DocSummary] = {}
+        for m in got["metadatas"]:
+            d = out.get(m["doc_id"])
+            indexed_at = m.get("indexed_at")
+            if d is None:
+                out[m["doc_id"]] = DocSummary(
+                    doc_id=m["doc_id"],
+                    source=m["source"],
+                    source_type=m["source_type"],
+                    title=m["title"],
+                    chunks=1,
+                    indexed_at=indexed_at,
+                )
+                continue
+            d.chunks += 1
+            if indexed_at and (d.indexed_at is None or indexed_at > d.indexed_at):
+                d.indexed_at = indexed_at
+            if m["source_type"] != "faq":
+                d.title = m["title"]  # FAQ chunks are titled by their question
+        return out
+
     def doc_ids(self) -> set[str]:
         got = self._col.get(include=["metadatas"])
         return {m["doc_id"] for m in got["metadatas"]}
@@ -57,10 +92,12 @@ class VectorStore:
     def upsert(self, chunks: list[Chunk], embeddings: list[list[float]]) -> None:
         if not chunks:
             return
+        now = datetime.now(UTC).isoformat(timespec="seconds")
         self._col.upsert(
             ids=[c.id for c in chunks],
             documents=[c.text for c in chunks],
-            metadatas=[c.metadata() for c in chunks],
+            # indexed_at: when this chunk's text last changed (shown in the admin panel)
+            metadatas=[{**c.metadata(), "indexed_at": now} for c in chunks],
             embeddings=embeddings,
         )
 

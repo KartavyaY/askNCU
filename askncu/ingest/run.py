@@ -9,6 +9,7 @@ from askncu.chat import llm
 from askncu.config import Settings, get_settings
 from askncu.ingest.chunking import chunk_pages, faq_chunks
 from askncu.ingest.embed import Embedder, get_embedder
+from askncu.ingest.library import FILE_TYPES, load_titles, source_files, source_key
 from askncu.ingest.loaders import load_docx, load_faq_sheet, load_pdf
 from askncu.ingest.models import Chunk, doc_id_for
 from askncu.ingest.ocr import OCRResult, PageOCR
@@ -17,9 +18,6 @@ from askncu.store import VectorStore, get_store
 log = logging.getLogger(__name__)
 
 OCR = Callable[[bytes], OCRResult]
-
-# File extension -> source type. Spreadsheets are always FAQ sheets.
-FILE_TYPES = {".pdf": "pdf", ".docx": "docx", ".csv": "faq", ".xlsx": "faq"}
 
 
 @dataclass
@@ -57,6 +55,7 @@ def _file_chunks(
     path: Path,
     source: str,
     doc_id: str,
+    title: str,
     settings: Settings,
     ocr: OCR | None,
     warn: Callable[[str], None],
@@ -70,7 +69,7 @@ def _file_chunks(
         pages = load_docx(path)
     return chunk_pages(
         doc_id=doc_id,
-        title=path.stem,
+        title=title,
         source=source,
         source_type=source_type,
         pages=pages,
@@ -143,22 +142,19 @@ def ingest(
 
     seen_docs: set[str] = set()
 
-    files = sorted(
-        p
-        for p in sources_dir.rglob("*")
-        if p.is_file()
-        and p.suffix.lower() in FILE_TYPES
-        # Office lock files (~$faq.xlsx) and macOS metadata (._x.pdf, .DS_Store)
-        and not p.name.startswith(("~$", "."))
-    )
+    files = source_files(sources_dir)
+    titles = load_titles(sources_dir)  # display names of uploaded files
     for path in files:
-        source = path.relative_to(sources_dir).as_posix()
+        source = source_key(sources_dir, path)
         doc_id = doc_id_for(source)
         # Mark the document as present *before* loading, so a file that fails to
         # load (half-copied, locked) keeps its old chunks instead of being swept.
         seen_docs.add(doc_id)
         try:
-            chunks = _file_chunks(path, source, doc_id, settings, ocr, report.warnings.append)
+            title = titles.get(source) or path.stem
+            chunks = _file_chunks(
+                path, source, doc_id, title, settings, ocr, report.warnings.append
+            )
             if not chunks:
                 # e.g. a header-only sheet or an empty/scanned document; don't
                 # let a half-saved file wipe the version that's already indexed.

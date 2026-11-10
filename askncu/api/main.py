@@ -8,13 +8,45 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from askncu.api.admin import router as admin_router
 from askncu.api.routes import router
 
 WEB_DIR = Path(__file__).resolve().parents[2] / "web"
 
 app = FastAPI(title="askNCU")
+
+
+class NoFramingMiddleware:
+    """No askNCU page is meant to be shown inside another site's frame.
+
+    Plain ASGI (not BaseHTTPMiddleware) so streamed /chat answers pass straight through."""
+
+    HEADERS = [
+        (b"x-frame-options", b"DENY"),
+        (b"content-security-policy", b"frame-ancestors 'none'"),
+    ]
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                message["headers"] = list(message.get("headers", [])) + self.HEADERS
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
+app.add_middleware(NoFramingMiddleware)
 app.include_router(router)
+app.include_router(admin_router)
 
 
 @app.get("/health")
@@ -22,5 +54,5 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-# Mounted last so the API routes above win over static files.
+# Mounted last so the API and admin routes above win over static files.
 app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")

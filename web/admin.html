@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#87272a">
+  <meta name="robots" content="noindex">
+  <title>askNCU admin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body class="admin">
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <img class="logo" src="/ncu-logo.svg" alt="The NorthCap University" width="47" height="36">
+        <h1 class="wordmark">ask<span>NCU</span> <small>admin</small></h1>
+      </div>
+      <button type="button" class="text-btn" id="sign-out" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="banner" id="banner" role="alert" hidden></p>
+
+    <!-- Sign-in -->
+    <section class="card signin" id="signin" hidden aria-labelledby="signin-title">
+      <h2 id="signin-title">Sign in</h2>
+      <p class="muted" id="not-configured" hidden>
+        The admin panel isn't set up on this server yet. Run
+        <code>uv run python -m askncu.api.auth</code> and add the lines it prints to <code>.env</code>, then restart.
+      </p>
+      <form id="signin-form" novalidate>
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <p class="form-error" id="signin-error" role="alert"></p>
+        <button type="submit" class="primary-btn" id="signin-btn">Sign in</button>
+      </form>
+    </section>
+
+    <div id="panel" hidden>
+      <!-- Re-index status -->
+      <section class="card" aria-labelledby="index-title">
+        <div class="card-head">
+          <h2 id="index-title">Index</h2>
+          <button type="button" class="secondary-btn" id="reindex">Re-index now</button>
+        </div>
+        <p class="status" id="index-status" role="status">Loading…</p>
+        <ul class="issues" id="index-issues"></ul>
+      </section>
+
+      <!-- Documents -->
+      <section class="card" aria-labelledby="docs-title">
+        <div class="card-head">
+          <h2 id="docs-title">Documents</h2>
+          <label class="primary-btn upload-btn">
+            <input type="file" id="file-input" multiple accept=".pdf,.docx,.csv,.xlsx" class="sr-only">
+            Upload
+          </label>
+        </div>
+        <p class="muted small" id="upload-hint">PDF, Word (.docx) or FAQ sheet (CSV/XLSX with Question and Answer columns).</p>
+        <div class="dropzone" id="dropzone" hidden>Drop files to upload</div>
+        <ul class="uploads" id="uploads" aria-live="polite"></ul>
+        <ul class="docs" id="docs" aria-label="Documents"></ul>
+        <p class="muted" id="docs-empty" hidden>No documents yet. Upload one to get started.</p>
+      </section>
+
+      <!-- Feedback -->
+      <section class="card" aria-labelledby="fb-title">
+        <div class="card-head">
+          <h2 id="fb-title">Feedback</h2>
+          <div class="seg" role="group" aria-label="Show feedback">
+            <button type="button" class="seg-btn" data-rating="down" aria-pressed="true">👎 Not helpful</button>
+            <button type="button" class="seg-btn" data-rating="all" aria-pressed="false">All</button>
+          </div>
+        </div>
+        <ul class="feedback" id="feedback" aria-label="Feedback"></ul>
+        <p class="muted" id="fb-empty" hidden>No feedback yet.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="/admin.js" defer></script>
+</body>
+</html>

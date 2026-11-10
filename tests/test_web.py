@@ -32,7 +32,17 @@ def test_api_routes_win_over_static_mount():
 
 
 def test_page_makes_no_external_requests():
-    for name in ("/", "/app.js", "/lib.js", "/app.css", "/ncu-logo.svg", "/favicon.svg"):
+    for name in (
+        "/",
+        "/app.js",
+        "/lib.js",
+        "/app.css",
+        "/ncu-logo.svg",
+        "/favicon.svg",
+        "/admin",
+        "/admin.js",
+        "/admin.css",
+    ):
         body = client.get(name).text.replace("http://www.w3.org/2000/svg", "")
         assert "http://" not in body
         assert "https://" not in body
