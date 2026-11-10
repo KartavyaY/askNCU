@@ -1,0 +1,62 @@
+"""Application settings, loaded from environment variables and `.env`."""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Provider = Literal["gemini", "groq"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # Answering LLM. The primary provider is tried first; the other one (if its
+    # key and model are set) is the fallback when the primary is busy.
+    llm_provider: Provider = "gemini"
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = ""
+    groq_api_key: SecretStr = SecretStr("")
+    groq_model: str = ""
+    llm_max_tokens: int = 2000  # reasoning models spend part of this on thinking
+    llm_temperature: float = 0.2
+
+    # Embeddings + retrieval
+    embedding_model: str = "BAAI/bge-m3"
+    top_k: int = 8
+    min_score: float = 0.45  # cosine similarity; tune with the eval set
+
+    # Chunking (characters; ~4 chars per token, so ~800 tokens)
+    chunk_chars: int = 3200
+    chunk_overlap_chars: int = 480
+
+    # Chat
+    max_question_chars: int = 1000
+    max_history_turns: int = 6
+    max_history_chars: int = 4000  # keeps requests inside free-tier token limits
+
+    # Admin panel
+    admin_username: str = "admin"
+    admin_password_hash: SecretStr = SecretStr("")
+    session_secret: SecretStr = SecretStr("")
+
+    # Storage
+    data_dir: Path = Path("data")
+    sources_dir: Path = Path("sources")
+
+    @property
+    def chroma_dir(self) -> Path:
+        return self.data_dir / "chroma"
+
+    @model_validator(mode="after")
+    def _check_chunking(self) -> "Settings":
+        if not 0 <= self.chunk_overlap_chars < self.chunk_chars // 2:
+            raise ValueError("CHUNK_OVERLAP_CHARS must be at least 0 and below half of CHUNK_CHARS")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
