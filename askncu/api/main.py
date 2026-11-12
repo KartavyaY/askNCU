@@ -4,6 +4,7 @@ Run locally:      uv run uvicorn askncu.api.main:app --reload
 Run on campus:    uv run uvicorn askncu.api.main:app --host 0.0.0.0 --port 8000
 """
 
+import logging
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -12,10 +13,12 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from askncu.api.admin import router as admin_router
 from askncu.api.routes import router
+from askncu.config import Settings, get_settings
+from askncu_core.observability import setup_observability
+
+log = logging.getLogger(__name__)
 
 WEB_DIR = Path(__file__).resolve().parents[2] / "web"
-
-app = FastAPI(title="askNCU")
 
 
 class NoFramingMiddleware:
@@ -44,15 +47,34 @@ class NoFramingMiddleware:
         await self.app(scope, receive, send_with_headers)
 
 
-app.add_middleware(NoFramingMiddleware)
-app.include_router(router)
-app.include_router(admin_router)
+def create_app(settings: Settings) -> FastAPI:
+    """Build the app. `settings` only configures observability; the routes still read
+    `get_settings()` through their dependencies."""
+    app = FastAPI(title="askNCU")
+    app.add_middleware(NoFramingMiddleware)
+    app.include_router(router)
+    app.include_router(admin_router)
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    if settings.metrics_enabled:
+        log.warning(
+            "METRICS_ENABLED is on: /metrics is served without authentication on this app's "
+            "port. Don't enable it on a network-facing port."
+        )
+    setup_observability(
+        app,
+        service_name="askncu",
+        otlp_endpoint=settings.otel_exporter_otlp_endpoint or None,
+        metrics=settings.metrics_enabled,
+        json_logs=settings.log_json,
+    )
+
+    # Mounted last so the API, admin and /metrics routes above win over static files.
+    app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
+    return app
 
 
-@app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
-
-
-# Mounted last so the API and admin routes above win over static files.
-app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
+app = create_app(get_settings())

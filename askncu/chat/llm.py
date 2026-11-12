@@ -16,6 +16,7 @@ from google.genai import errors as genai_errors
 from google.genai import types as genai_types
 
 from askncu.config import Provider, Settings, get_settings
+from askncu_core.errors import LLMBlockedError, LLMBusyError, LLMError
 
 log = logging.getLogger(__name__)
 
@@ -42,23 +43,6 @@ def _network_errors() -> tuple[type[BaseException], ...]:
 
 
 _NETWORK_ERRORS = _network_errors()
-
-
-class LLMError(Exception):
-    """The LLM call failed for a reason the user can't fix."""
-
-
-class LLMBusyError(LLMError):
-    """Rate-limited or overloaded, even after retries and fallbacks."""
-
-
-class LLMBlockedError(LLMError):
-    """The provider refused to produce output (e.g. Gemini's recitation or
-    safety filter). Retrying the same request won't help; rephrasing might."""
-
-    def __init__(self, reason: str):
-        super().__init__(f"output blocked ({reason})")
-        self.reason = reason
 
 
 class LLMStream:

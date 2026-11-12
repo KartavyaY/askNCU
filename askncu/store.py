@@ -1,7 +1,6 @@
 """Chroma vector store: the single place that reads and writes the index."""
 
 import re
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -11,6 +10,7 @@ from chromadb.config import Settings as ChromaSettings
 
 from askncu.config import get_settings
 from askncu.ingest.models import Chunk
+from askncu_core.schemas import DocSummary, StoredChunk
 
 COLLECTION_PREFIX = "askncu"
 
@@ -20,27 +20,6 @@ def collection_name(embedding_model: str) -> str:
     never be mixed, so changing EMBEDDING_MODEL starts a fresh (empty) index."""
     slug = re.sub(r"[^a-zA-Z0-9]+", "-", embedding_model).strip("-").lower()
     return f"{COLLECTION_PREFIX}-{slug}"[:63]
-
-
-@dataclass(frozen=True)
-class StoredChunk:
-    id: str
-    text: str
-    title: str
-    source: str
-    source_type: str
-    page: int | None
-    score: float  # cosine similarity, higher is more relevant
-
-
-@dataclass
-class DocSummary:
-    doc_id: str
-    source: str
-    source_type: str
-    title: str  # for FAQ sheets, a question; callers use the file's title instead
-    chunks: int
-    indexed_at: str | None  # ISO time the newest chunk changed; None if indexed before tracking
 
 
 class VectorStore:

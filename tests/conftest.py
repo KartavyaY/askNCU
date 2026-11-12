@@ -2,6 +2,7 @@
 
 import hashlib
 import math
+import os
 import re
 from pathlib import Path
 
@@ -9,6 +10,16 @@ import pytest
 
 from askncu.config import Settings
 from askncu.store import VectorStore
+
+# Observability must never come from the shell or .env during tests. `askncu.api.main`
+# builds its app (reading settings) when first imported, so set safe values before any
+# test module can import it. Environment variables beat .env in Settings.
+_SAFE_OBSERVABILITY_ENV = {
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "",
+    "METRICS_ENABLED": "false",
+    "LOG_JSON": "false",
+}
+os.environ.update(_SAFE_OBSERVABILITY_ENV)
 
 
 def write_pdf(path: Path, pages: list[str]) -> Path:
@@ -117,3 +128,9 @@ def _no_real_llm_clients(monkeypatch):
 
     monkeypatch.setattr(llm, "_gemini_client", forbidden)
     monkeypatch.setattr(llm, "_groq_client", forbidden)
+
+
+@pytest.fixture(autouse=True)
+def _observability_off(monkeypatch):
+    for name, value in _SAFE_OBSERVABILITY_ENV.items():
+        monkeypatch.setenv(name, value)

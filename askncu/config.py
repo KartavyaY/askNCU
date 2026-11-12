@@ -52,6 +52,11 @@ class Settings(BaseSettings):
     admin_session_hours: float = Field(8, gt=0)
     max_upload_mb: float = Field(20, gt=0)
 
+    # Observability (all off by default)
+    otel_exporter_otlp_endpoint: str | None = None
+    metrics_enabled: bool = False
+    log_json: bool = False
+
     # Storage
     data_dir: Path = Path("data")
     sources_dir: Path = Path("sources")

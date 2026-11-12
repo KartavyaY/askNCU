@@ -1,7 +1,9 @@
-"""Shared record types for ingestion."""
+"""Shared record types for ingestion. `Chunk` now lives in askncu_core (re-exported here)."""
 
 import hashlib
 from dataclasses import dataclass
+
+from askncu_core.schemas import Chunk
 
 
 @dataclass(frozen=True)
@@ -14,33 +16,6 @@ class PageText:
     extraction: str = "text"  # "text", "ocr" (image, verbatim), "ocr-paraphrase"
 
 
-@dataclass(frozen=True)
-class Chunk:
-    id: str
-    doc_id: str
-    text: str
-    source_type: str  # "pdf", "docx", "faq"
-    source: str  # file path relative to the sources folder
-    title: str
-    page: int | None
-    content_hash: str
-    extraction: str = "text"  # see PageText.extraction
-
-    def metadata(self) -> dict[str, str | int]:
-        """Metadata stored next to the vector in Chroma (no None values allowed)."""
-        meta: dict[str, str | int] = {
-            "doc_id": self.doc_id,
-            "source_type": self.source_type,
-            "source": self.source,
-            "title": self.title,
-            "content_hash": self.content_hash,
-            "extraction": self.extraction,
-        }
-        if self.page is not None:
-            meta["page"] = self.page
-        return meta
-
-
 def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -48,3 +23,6 @@ def sha256(text: str) -> str:
 def doc_id_for(source: str) -> str:
     """Stable ID for a document, derived from its path relative to the sources folder."""
     return hashlib.sha1(source.encode("utf-8")).hexdigest()[:12]
+
+
+__all__ = ["Chunk", "PageText", "doc_id_for", "sha256"]

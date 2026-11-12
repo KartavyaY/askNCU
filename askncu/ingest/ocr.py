@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pymupdf
 
-from askncu.chat.llm import LLMBlockedError, LLMBusyError, LLMError
+from askncu_core.errors import LLMBlockedError, LLMBusyError, LLMError
 
 log = logging.getLogger(__name__)
 

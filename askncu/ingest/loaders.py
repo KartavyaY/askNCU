@@ -63,8 +63,8 @@ def load_pdf(
     - Page permanently unreadable: the page is skipped, `warn()` is told, and the
       rest of the document is still indexed.
     """
-    from askncu.chat.llm import LLMBusyError
     from askncu.ingest.ocr import PageUnreadable, render_page_png
+    from askncu_core.errors import LLMBusyError
 
     warn = warn or (lambda msg: log.warning(msg))
     pages: list[PageText] = []
