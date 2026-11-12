@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from askncu.chat.answer import BUSY_MESSAGE, answer
-from askncu.chat.llm import LLMBusyError
 from askncu.evaluation import (
     AnswerRun,
     Case,
@@ -24,6 +23,7 @@ from askncu.evaluation import (
     threshold_sweep,
 )
 from askncu.store import StoredChunk
+from askncu_core.errors import LLMBusyError
 
 GOLDEN = Path(__file__).resolve().parent.parent / "evals" / "golden.jsonl"
 

@@ -10,6 +10,11 @@ class LLMError(Exception):
     """The LLM call failed for a reason the user can't fix."""
 
 
+class LLMConfigError(LLMError):
+    """The provider rejected our credentials or model (HTTP 401/403/404): a setup
+    problem on the llm service, not something a retry fixes."""
+
+
 class LLMBusyError(LLMError):
     """Rate-limited or overloaded, even after retries and fallbacks."""
 

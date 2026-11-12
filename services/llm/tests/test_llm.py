@@ -2,14 +2,14 @@
 
 import pytest
 
-from askncu.chat import llm
-from askncu.config import Settings
+from llm_service import llm
+from llm_service.settings import Settings
 
 
 def make_settings(**kw) -> Settings:
     base = dict(
         _env_file=None,
-        llm_provider="gemini",
+        provider="gemini",
         gemini_api_key="g-key",
         gemini_model="gemini-test",
         groq_api_key="q-key",
@@ -41,7 +41,7 @@ def providers(monkeypatch):
 
 def test_order_primary_first_then_configured_fallback():
     assert llm.provider_order(make_settings()) == ["gemini", "groq"]
-    assert llm.provider_order(make_settings(llm_provider="groq")) == ["groq", "gemini"]
+    assert llm.provider_order(make_settings(provider="groq")) == ["groq", "gemini"]
     assert llm.provider_order(make_settings(groq_api_key="")) == ["gemini"]
     assert llm.provider_order(make_settings(gemini_model="")) == ["groq"]
 
@@ -306,3 +306,36 @@ def test_transcribe_image_sends_temperature_zero(monkeypatch):
     _gemini_generate(monkeypatch, gen)
     llm.transcribe_image(b"\x89PNG", "p", make_settings())
     assert seen["config"].temperature == 0.0
+
+
+# ---- credentials / model rejected: LLMConfigError, never retried ----
+
+
+@pytest.mark.parametrize("code", [401, 403, 404])
+def test_gemini_auth_errors_are_config_errors(monkeypatch, code, caplog):
+    def raise_(**kw):
+        raise genai_errors.APIError(code, {"error": {"message": "x", "status": "X"}})
+
+    _gemini_with(monkeypatch, raise_)
+    with pytest.raises(llm.LLMConfigError):
+        list(llm._gemini_stream([], make_settings()))
+    assert "check GEMINI_API_KEY" in caplog.text
+    _gemini_generate(monkeypatch, raise_)
+    with pytest.raises(llm.LLMConfigError):
+        llm.transcribe_image(b"\x89PNG", "p", make_settings())
+
+
+@pytest.mark.parametrize("code", [401, 403, 404])
+def test_groq_auth_errors_are_config_errors(monkeypatch, code, caplog):
+    def create(**kw):
+        raise groq.APIStatusError("x", response=httpx.Response(code, request=_REQ), body=None)
+
+    _groq_with(monkeypatch, create)
+    with pytest.raises(llm.LLMConfigError):
+        list(llm._groq_stream([], make_settings()))
+    assert "check GROQ_API_KEY" in caplog.text
+
+
+def test_config_error_is_an_llm_error_but_not_busy():
+    assert issubclass(llm.LLMConfigError, llm.LLMError)
+    assert not issubclass(llm.LLMConfigError, llm.LLMBusyError)

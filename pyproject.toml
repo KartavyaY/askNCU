@@ -8,11 +8,9 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
     "pydantic-settings>=2.6",
-    "groq>=0.13",
     "chromadb>=1.5.9",
     "sentence-transformers>=6.2.0",
     "pymupdf>=2.1",
-    "google-genai>=3.0.0",
     "python-docx>=1.2.0",
     "openpyxl>=3.1.5",
     "defusedxml>=0.7.1",
@@ -22,6 +20,7 @@ dependencies = [
 [tool.uv.sources]
 askncu-core = { workspace = true }
 askncu-feedback-service = { workspace = true }
+askncu-llm-service = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*", "services/*"]
@@ -33,6 +32,7 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.8",
     "askncu-feedback-service",
+    "askncu-llm-service",
 ]
 
 [build-system]
@@ -43,13 +43,13 @@ build-backend = "hatchling.build"
 packages = ["askncu"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "services/feedback/tests"]
+testpaths = ["tests", "services/feedback/tests", "services/llm/tests"]
 addopts = "--import-mode=importlib"
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = [".", "packages/askncu-core/src", "services/feedback/src"]
+src = [".", "packages/askncu-core/src", "services/feedback/src", "services/llm/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

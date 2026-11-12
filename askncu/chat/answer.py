@@ -10,7 +10,7 @@ import logging
 from collections.abc import Callable, Iterator
 from typing import Any
 
-from askncu.chat import llm
+from askncu import clients
 from askncu.chat.citations import validate_citations
 from askncu.chat.prompt import (
     NO_MATCH_MESSAGE,
@@ -22,6 +22,8 @@ from askncu.chat.prompt import (
 from askncu.chat.retrieve import retrieve
 from askncu.config import Settings, get_settings
 from askncu.store import StoredChunk
+from askncu_core.clients.llm import TextStream
+from askncu_core.errors import LLMBusyError
 
 log = logging.getLogger(__name__)
 
@@ -46,11 +48,11 @@ def answer(
     history: list[Turn] | None = None,
     *,
     retriever: Callable[[str], list[StoredChunk]] = retrieve,
-    stream_chat: Callable[[list[dict[str, str]]], llm.LLMStream] | None = None,
+    stream_chat: Callable[[list[dict[str, str]]], TextStream] | None = None,
     settings: Settings | None = None,
 ) -> Iterator[Event]:
     settings = settings or get_settings()
-    stream_chat = stream_chat or llm.stream_chat
+    stream_chat = stream_chat or clients.get_llm_client(settings).stream_chat
     history = history or []
 
     try:
@@ -77,13 +79,15 @@ def answer(
         question, chunks, history, settings.max_history_turns, settings.max_history_chars
     )
     parts: list[str] = []
-    stream: llm.LLMStream | None = None
+    stream: TextStream | None = None
+    deltas = None
     try:
         stream = stream_chat(messages)
-        for delta in stream:
+        deltas = iter(stream)
+        for delta in deltas:
             parts.append(delta)
             yield {"type": "delta", "text": delta}
-    except llm.LLMBusyError:
+    except LLMBusyError:
         log.warning("All LLM providers busy")
         yield {"type": "error", "message": BUSY_MESSAGE}
         return
@@ -91,6 +95,12 @@ def answer(
         log.exception("LLM call failed (provider=%s)", getattr(stream, "provider", None))
         yield {"type": "error", "message": ERROR_MESSAGE}
         return
+    finally:
+        # If the consumer stops early (client disconnected), close the stream now so the
+        # HTTP request to the llm service is released, not left to garbage collection.
+        close = getattr(deltas, "close", None)
+        if close is not None:
+            close()
 
     text = "".join(parts).strip()
     if not text:  # e.g. prompt blocked by a safety filter

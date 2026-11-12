@@ -14,6 +14,7 @@ members = [
     "askncu",
     "askncu-core",
     "askncu-feedback-service",
+    "askncu-llm-service",
 ]
 
 [[package]]
@@ -177,8 +178,6 @@ dependencies = [
     { name = "chromadb" },
     { name = "defusedxml" },
     { name = "fastapi" },
-    { name = "google-genai" },
-    { name = "groq" },
     { name = "openpyxl" },
     { name = "pydantic-settings" },
     { name = "pymupdf" },
@@ -190,6 +189,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "askncu-feedback-service" },
+    { name = "askncu-llm-service" },
     { name = "httpx" },
     { name = "httpx2" },
     { name = "pytest" },
@@ -202,8 +202,6 @@ requires-dist = [
     { name = "chromadb", specifier = ">=1.5.9" },
     { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "fastapi", specifier = ">=0.115" },
-    { name = "google-genai", specifier = ">=3.0.0" },
-    { name = "groq", specifier = ">=0.13" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pydantic-settings", specifier = ">=2.6" },
     { name = "pymupdf", specifier = ">=2.1" },
@@ -215,6 +213,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "askncu-feedback-service", editable = "services/feedback" },
+    { name = "askncu-llm-service", editable = "services/llm" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "httpx2", specifier = ">=2.16.0" },
     { name = "pytest", specifier = ">=8.3" },
@@ -263,6 +262,29 @@ dependencies = [
 requires-dist = [
     { name = "askncu-core", editable = "packages/askncu-core" },
     { name = "fastapi", specifier = ">=0.115" },
+    { name = "pydantic-settings", specifier = ">=2.6" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
+]
+
+[[package]]
+name = "askncu-llm-service"
+version = "0.1.0"
+source = { editable = "services/llm" }
+dependencies = [
+    { name = "askncu-core" },
+    { name = "fastapi" },
+    { name = "google-genai" },
+    { name = "groq" },
+    { name = "pydantic-settings" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "askncu-core", editable = "packages/askncu-core" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "google-genai", specifier = ">=3.0.0" },
+    { name = "groq", specifier = ">=0.13" },
     { name = "pydantic-settings", specifier = ">=2.6" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
 ]

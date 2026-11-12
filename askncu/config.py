@@ -2,26 +2,22 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-Provider = Literal["gemini", "groq"]
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    # Answering LLM. The primary provider is tried first; the other one (if its
-    # key and model are set) is the fallback when the primary is busy.
-    llm_provider: Provider = "gemini"
-    gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = ""
-    groq_api_key: SecretStr = SecretStr("")
-    groq_model: str = ""
-    llm_max_tokens: int = 2000  # reasoning models spend part of this on thinking
-    llm_temperature: float = 0.2
+    # LLM service (internal URL; it alone holds the API keys). The chat read timeout must
+    # outlast the service's worst-case wait before the first text: Gemini (60 s timeout,
+    # 2 attempts, ~5 s backoff = ~125 s) then Groq (60 s timeout, 3 tries = ~180 s) = ~305 s,
+    # so 320 s. A shorter value would cut off a fallback that is still running.
+    llm_url: str = "http://127.0.0.1:8002"
+    llm_connect_timeout_s: float = Field(5.0, gt=0)
+    llm_read_timeout_s: float = Field(320.0, gt=0)
+    ocr_read_timeout_s: float = Field(180.0, gt=0)
 
     # Embeddings + retrieval
     embedding_model: str = "BAAI/bge-m3"

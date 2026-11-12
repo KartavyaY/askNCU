@@ -1,4 +1,4 @@
-"""The only module that talks to LLM providers (Gemini and Groq).
+"""The only module that talks to LLM providers (Gemini and Groq). Lives in the llm service.
 
 `stream_chat(messages)` takes OpenAI-style messages (system/user/assistant) and
 returns an `LLMStream`. Providers are tried in order: the configured primary,
@@ -15,8 +15,8 @@ from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types as genai_types
 
-from askncu.config import Provider, Settings, get_settings
-from askncu_core.errors import LLMBlockedError, LLMBusyError, LLMError
+from askncu_core.errors import LLMBlockedError, LLMBusyError, LLMConfigError, LLMError
+from llm_service.settings import Provider, Settings, get_settings
 
 log = logging.getLogger(__name__)
 
@@ -24,7 +24,13 @@ Messages = list[dict[str, str]]
 
 # HTTP status codes that mean "try again later / try another provider".
 _BUSY_CODES = {429, 500, 503}
+# Credentials or model name rejected: a setup problem, never retried or cached.
+_CONFIG_CODES = {401, 403, 404}
 _TIMEOUT_S = 60
+
+
+def _warn_config(provider: str, code: int, what: str) -> None:
+    log.warning("%s rejected the request (HTTP %s): check %s", provider, code, what)
 
 
 def _network_errors() -> tuple[type[BaseException], ...]:
@@ -49,8 +55,15 @@ class LLMStream:
     """Iterate to get text deltas; `finish_reason` ("stop", "length", ...) and
     `provider` are set once text starts or iteration ends."""
 
-    def __init__(self, attempts: list[tuple[str, Callable[[], Iterator[tuple[str, str | None]]]]]):
+    def __init__(
+        self,
+        attempts: list[tuple[str, Callable[[], Iterator[tuple[str, str | None]]]]],
+        on_attempt: Callable[[str, str], None] | None = None,
+    ):
+        """`on_attempt(provider, outcome)` is told how each provider went: "ok",
+        "fallback" (answered after an earlier provider was busy), "busy" or "error"."""
         self._attempts = attempts
+        self._on_attempt = on_attempt or (lambda provider, outcome: None)
         self.finish_reason: str | None = None
         self.provider: str | None = None
 
@@ -68,12 +81,17 @@ class LLMStream:
                     if finish:
                         self.finish_reason = finish
                 self.provider = self.provider or name
+                self._on_attempt(name, "fallback" if last_busy else "ok")
                 return
             except LLMBusyError as exc:
+                self._on_attempt(name, "busy")
                 if produced:  # can't switch providers mid-answer
                     raise
                 log.warning("%s is busy (%s); trying next provider", name, exc)
                 last_busy = exc
+            except LLMError:
+                self._on_attempt(name, "error")
+                raise
         raise last_busy or LLMBusyError("no LLM provider configured")
 
 
@@ -120,8 +138,8 @@ def _gemini_stream(messages: Messages, s: Settings) -> Iterator[tuple[str, str |
     system, contents = _to_gemini(messages)
     config = genai_types.GenerateContentConfig(
         system_instruction=system,
-        max_output_tokens=s.llm_max_tokens,
-        temperature=s.llm_temperature,
+        max_output_tokens=s.max_tokens,
+        temperature=s.temperature,
     )
     try:
         client = _gemini_client(s.gemini_api_key.get_secret_value())
@@ -133,6 +151,9 @@ def _gemini_stream(messages: Messages, s: Settings) -> Iterator[tuple[str, str |
     except genai_errors.APIError as exc:
         if exc.code in _BUSY_CODES:
             raise LLMBusyError(f"gemini {exc.code}") from exc
+        if exc.code in _CONFIG_CODES:
+            _warn_config("gemini", exc.code, "GEMINI_API_KEY / GEMINI_MODEL")
+            raise LLMConfigError(f"gemini {exc.code}") from exc
         raise LLMError(f"gemini {exc.code}: {exc.message}") from exc
     except _NETWORK_ERRORS as exc:
         # Timeouts / connection errors come from the HTTP library, not as
@@ -154,8 +175,8 @@ def _groq_stream(messages: Messages, s: Settings) -> Iterator[tuple[str, str | N
         raw = _groq_client(s.groq_api_key.get_secret_value()).chat.completions.create(
             model=s.groq_model,
             messages=messages,
-            max_tokens=s.llm_max_tokens,
-            temperature=s.llm_temperature,
+            max_tokens=s.max_tokens,
+            temperature=s.temperature,
             stream=True,
         )
         for chunk in raw:
@@ -170,6 +191,9 @@ def _groq_stream(messages: Messages, s: Settings) -> Iterator[tuple[str, str | N
     except groq.APIStatusError as exc:
         if exc.status_code in _BUSY_CODES:
             raise LLMBusyError(f"groq {exc.status_code}") from exc
+        if exc.status_code in _CONFIG_CODES:
+            _warn_config("groq", exc.status_code, "GROQ_API_KEY / GROQ_MODEL")
+            raise LLMConfigError(f"groq {exc.status_code}") from exc
         raise LLMError(f"groq {exc.status_code}") from exc
     except groq.APIError as exc:
         raise LLMError(str(exc)) from exc
@@ -191,17 +215,21 @@ def _configured(name: Provider, s: Settings) -> bool:
 
 def provider_order(s: Settings) -> list[Provider]:
     """Primary first, then the other provider; only configured ones."""
-    others = [p for p in _PROVIDERS if p != s.llm_provider]
-    return [p for p in [s.llm_provider, *others] if _configured(p, s)]
+    others = [p for p in _PROVIDERS if p != s.provider]
+    return [p for p in [s.provider, *others] if _configured(p, s)]
 
 
-def stream_chat(messages: Messages, settings: Settings | None = None) -> LLMStream:
+def stream_chat(
+    messages: Messages,
+    settings: Settings | None = None,
+    on_attempt: Callable[[str, str], None] | None = None,
+) -> LLMStream:
     s = settings or get_settings()
     order = provider_order(s)
     if not order:
         raise LLMError("No LLM provider configured: set GEMINI_* or GROQ_* in .env")
     attempts = [(name, lambda fn=_PROVIDERS[name]: fn(messages, s)) for name in order]
-    return LLMStream(attempts)
+    return LLMStream(attempts, on_attempt)
 
 
 # ---------------------------------------------------------- image → text
@@ -226,6 +254,9 @@ def transcribe_image(png: bytes, prompt: str, settings: Settings | None = None) 
     except genai_errors.APIError as exc:
         if exc.code in _BUSY_CODES:
             raise LLMBusyError(f"gemini {exc.code}") from exc
+        if exc.code in _CONFIG_CODES:
+            _warn_config("gemini", exc.code, "GEMINI_API_KEY / GEMINI_MODEL")
+            raise LLMConfigError(f"gemini {exc.code}") from exc
         raise LLMError(f"gemini {exc.code}: {exc.message}") from exc
     except _NETWORK_ERRORS as exc:
         raise LLMBusyError(f"gemini unreachable: {type(exc).__name__}") from exc

@@ -4,13 +4,13 @@ import json
 
 import pymupdf
 import pytest
-from pydantic import SecretStr
 
-from askncu.chat import llm
 from askncu.ingest import ocr as ocr_mod
 from askncu.ingest.loaders import load_pdf
+from askncu.ingest.models import doc_id_for
 from askncu.ingest.ocr import OCRResult, PageOCR, PageUnreadable, _tidy
 from askncu.ingest.run import ingest
+from askncu_core import errors as llm
 
 TABLE = "| Programme | Annual fee |\n|---|---|\n| BCA | 1,65,000 |\n| MCA | 1,90,500 |"
 
@@ -257,23 +257,83 @@ def test_unreadable_page_on_new_pdf_still_indexes_text_pages(settings, store, em
 
 
 def test_default_ocr_wiring(settings, monkeypatch, store, embedder):
-    from askncu.ingest.run import _default_ocr
+    from askncu import clients
+    from askncu.ingest.run import LazyPageOCR, _default_ocr
+    from tests.fakes import FakeLLMClient
 
-    assert _default_ocr(settings) is None  # test settings have no Gemini key
-    on = settings.model_copy(
-        update={"gemini_api_key": SecretStr("k"), "gemini_model": "g", "ocr_min_interval_s": 0}
-    )
-    assert isinstance(_default_ocr(on), PageOCR)
-    assert _default_ocr(on.model_copy(update={"pdf_ocr": False})) is None
+    assert _default_ocr(settings.model_copy(update={"pdf_ocr": False})) is None
+    lazy = _default_ocr(settings)
+    assert isinstance(lazy, LazyPageOCR)  # no info() call yet
+    with pytest.raises(llm.LLMBusyError, match="no Gemini model configured"):
+        lazy(b"png")  # default fake: Gemini isn't configured on the service
 
     seen = []
 
-    def fake_transcribe(png, prompt, settings):
-        seen.append((prompt[:10], settings.gemini_model))
+    def fake_transcribe(png, prompt):
+        seen.append((prompt[:10], len(png) > 0))
         return TABLE
 
-    monkeypatch.setattr(llm, "transcribe_image", fake_transcribe)
+    info = {"ocr_model": "g", "providers": ["gemini"]}
+    fake = FakeLLMClient(info=info, transcribe=fake_transcribe)
+    monkeypatch.setattr(clients, "get_ocr_llm_client", lambda settings=None: fake)
+    on = settings.model_copy(update={"ocr_min_interval_s": 0})
     on.sources_dir.mkdir(parents=True)
     image_pdf(on.sources_dir / "FAQ.pdf")
     r = ingest(on.sources_dir, store, embedder, on)  # no ocr= : default wiring
-    assert r.ocr_pages_new == 1 and seen == [(ocr_mod.OCR_PROMPT[:10], "g")]
+    assert r.ocr_pages_new == 1 and seen == [(ocr_mod.OCR_PROMPT[:10], True)]
+
+
+def test_model_is_looked_up_once_and_keys_the_cache(settings, monkeypatch):
+    from askncu import clients
+    from askncu.ingest.run import _default_ocr
+    from tests.fakes import FakeLLMClient
+
+    fake = FakeLLMClient(info={"ocr_model": "g1"}, transcribe=lambda png, prompt: TABLE)
+    calls = []
+    real_info = fake.info
+    fake.info = lambda: calls.append(1) or real_info()
+    monkeypatch.setattr(clients, "get_ocr_llm_client", lambda settings=None: fake)
+    on = settings.model_copy(update={"ocr_min_interval_s": 0})
+    ocr = _default_ocr(on)
+    ocr(b"one")
+    ocr(b"two")
+    assert calls == [1] and ocr.model == "g1"
+    assert {f.stem for f in on.ocr_cache_dir.glob("*.json")} == {
+        ocr._key(b"one"),
+        ocr._key(b"two"),
+    }
+    other = PageOCR(on.ocr_cache_dir, "g2", lambda p, q: TABLE)
+    assert other._key(b"one") != ocr._key(b"one")
+
+
+def test_llm_down_only_the_pdf_keeps_its_previous_version(settings, monkeypatch, store, embedder):
+    from askncu import clients
+    from askncu_core.errors import ServiceError
+    from tests.fakes import FakeLLMClient
+
+    src = settings.sources_dir
+    src.mkdir(parents=True)
+    pdf = image_pdf(src / "FAQ.pdf")
+    on = settings.model_copy(update={"ocr_min_interval_s": 0})
+    up = FakeLLMClient(info={"ocr_model": "g"}, transcribe=lambda png, prompt: TABLE)
+    monkeypatch.setattr(clients, "get_ocr_llm_client", lambda settings=None: up)
+    assert ingest(src, store, embedder, on).errors == []
+    before = store.hashes_for_doc(doc_id_for("FAQ.pdf"))
+    assert before
+
+    import docx
+
+    d = docx.Document()
+    d.add_paragraph("Hostel rules apply to all residents.")
+    d.save(src / "Rules.docx")
+    image_pdf(pdf, image_pages=2)  # the PDF changed too, so it must be read again
+
+    down = FakeLLMClient(info=ServiceError("busy"))
+    monkeypatch.setattr(clients, "get_ocr_llm_client", lambda settings=None: down)
+    r = ingest(src, store, embedder, on)
+    assert store.hashes_for_doc(doc_id_for("Rules.docx"))  # the docx still indexed
+    assert store.hashes_for_doc(doc_id_for("FAQ.pdf")) == before  # PDF untouched
+    assert len(r.errors) == 1
+    assert "FAQ.pdf" in r.errors[0] and "LLM service unreachable" in r.errors[0]
+    assert "PDF_OCR=false" in r.errors[0] and "previous version kept" in r.errors[0]
+    assert r.added == 1

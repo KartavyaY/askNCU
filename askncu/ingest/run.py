@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from askncu.chat import llm
+from askncu import clients
 from askncu.config import Settings, get_settings
 from askncu.ingest.chunking import chunk_pages, faq_chunks
 from askncu.ingest.embed import Embedder, get_embedder
@@ -14,6 +14,8 @@ from askncu.ingest.loaders import load_docx, load_faq_sheet, load_pdf
 from askncu.ingest.models import Chunk, doc_id_for
 from askncu.ingest.ocr import OCRResult, PageOCR
 from askncu.store import VectorStore, get_store
+from askncu_core.clients.llm import LLMClient
+from askncu_core.errors import LLMBusyError, ServiceError
 
 log = logging.getLogger(__name__)
 
@@ -78,18 +80,55 @@ def _file_chunks(
     )
 
 
+class LazyPageOCR(PageOCR):
+    """`PageOCR` that asks the llm service which model reads images on its first page,
+    once per run (the model is part of the cache key).
+
+    - Service unreachable: raises LLMBusyError from that page, so only that PDF keeps its
+      previous version; other documents still index.
+    - No Gemini model on the service: also LLMBusyError (with a hint), so the PDF keeps its
+      previous version instead of silently losing its OCR'd pages."""
+
+    def __init__(self, settings: Settings, client: LLMClient):
+        super().__init__(
+            settings.ocr_cache_dir,
+            "",
+            client.transcribe,
+            min_interval_s=settings.ocr_min_interval_s,
+        )
+        self._client = client
+        self._url = settings.llm_url
+        self._resolved = False
+
+    def _resolve(self) -> None:
+        try:
+            info = self._client.info()
+        except ServiceError as exc:
+            raise LLMBusyError(
+                f"LLM service unreachable at {self._url}; PDF OCR needs it "
+                "- start it or set PDF_OCR=false"
+            ) from exc
+        model = info.get("ocr_model")
+        if model:
+            self.model = str(model)
+        else:
+            # Skipping OCR here would drop pages read earlier from the next version.
+            raise LLMBusyError(
+                "the LLM service has no Gemini model configured; set "
+                "GEMINI_API_KEY/GEMINI_MODEL for it, or PDF_OCR=false"
+            )
+        self._resolved = True
+
+    def __call__(self, png: bytes) -> OCRResult:
+        if not self._resolved:
+            self._resolve()
+        return super().__call__(png)
+
+
 def _default_ocr(settings: Settings) -> OCR | None:
     if not settings.pdf_ocr:
         return None
-    if "gemini" not in llm.provider_order(settings):
-        log.warning("PDF_OCR is on but Gemini isn't configured; image-only pages are skipped")
-        return None
-    return PageOCR(
-        settings.ocr_cache_dir,
-        settings.gemini_model,
-        lambda png, prompt: llm.transcribe_image(png, prompt, settings),
-        min_interval_s=settings.ocr_min_interval_s,
-    )
+    return LazyPageOCR(settings, clients.get_ocr_llm_client(settings))
 
 
 def _count_ocr(ocr: OCR | None, report: IngestReport) -> None:

@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from askncu.chat import llm  # noqa: E402
+from askncu import clients  # noqa: E402
 from askncu.chat.answer import BUSY_MESSAGE, answer  # noqa: E402
 from askncu.chat.retrieve import search  # noqa: E402
 from askncu.config import get_settings  # noqa: E402
@@ -39,9 +39,25 @@ from askncu.evaluation import (  # noqa: E402
     threshold_sweep,
 )
 from askncu.store import get_store  # noqa: E402
+from askncu_core.errors import ServiceError  # noqa: E402
 
 GOLDEN = ROOT / "evals" / "golden.jsonl"
 RESULTS = ROOT / "evals" / "results"
+
+
+def llm_stamp() -> dict | None:
+    """Provider and model names from the llm service; None if it isn't running
+    (retrieval runs need no LLM)."""
+    try:
+        info = clients.get_llm_client().info()
+    except ServiceError:
+        return None
+    models = info.get("models") or {}
+    return {
+        "primary": info.get("primary"),
+        "gemini": models.get("gemini"),
+        "groq": models.get("groq"),
+    }
 
 
 def meta() -> dict:
@@ -76,7 +92,7 @@ def meta() -> dict:
         "rrf_k": s.rrf_k,
         "embedding_model": s.embedding_model,
         "chunks": get_store().count(),
-        "llm": {"primary": s.llm_provider, "gemini": s.gemini_model, "groq": s.groq_model},
+        "llm": llm_stamp(),
     }
 
 
@@ -169,7 +185,7 @@ def cmd_answers(args: argparse.Namespace) -> None:
     if changed:
         print(f"warning: resuming {args.name} with different settings: {changed}")
     for i, case in enumerate(todo, start=1):
-        result = run_answer(case, answer, llm.stream_chat, BUSY_MESSAGE)
+        result = run_answer(case, answer, clients.get_llm_client().stream_chat, BUSY_MESSAGE)
         row = grade_answer(case, result)
         data["rows"] = [r for r in data["rows"] if r["id"] != case.id] + [row]
         print(f"[{i}/{len(todo)}] {case.id}: {row['status']} {row.get('reason', '')}".rstrip())

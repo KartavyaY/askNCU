@@ -1,6 +1,5 @@
 import dataclasses
 
-import askncu.chat.llm as llm
 import askncu.ingest.models as models
 import askncu.store as store
 import askncu_core.errors as errors
@@ -12,6 +11,8 @@ def test_reexports_are_the_same_objects():
     assert models.Chunk is schemas.Chunk
     assert store.StoredChunk is schemas.StoredChunk
     assert store.DocSummary is schemas.DocSummary
+    from llm_service import llm
+
     assert llm.LLMError is errors.LLMError
     assert llm.LLMBusyError is errors.LLMBusyError
     assert llm.LLMBlockedError is errors.LLMBlockedError

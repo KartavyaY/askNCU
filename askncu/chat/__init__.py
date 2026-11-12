@@ -1,1 +1,1 @@
-"""Retrieval, prompt building, Groq LLM calls and citations (phase 1)."""
+"""Retrieval, prompt building, LLM-service calls and citations."""

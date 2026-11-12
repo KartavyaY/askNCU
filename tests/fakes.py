@@ -21,3 +21,25 @@ class FakeFeedbackClient:
         if self.error:
             raise self.error
         return [r for r in self.rows if rating == "all" or r["rating"] == rating][:limit]
+
+
+class FakeLLMClient:
+    """Stands in for askncu_core.clients.llm.LLMClient. By default it reports Gemini as
+    not configured and fails loudly if a test tries to chat or transcribe."""
+
+    def __init__(self, info=None, transcribe=None):
+        self._info = info if info is not None else {"ocr_model": None, "providers": []}
+        self._transcribe = transcribe
+
+    def info(self):
+        if isinstance(self._info, Exception):
+            raise self._info
+        return self._info
+
+    def transcribe(self, png, prompt):
+        if self._transcribe is None:
+            raise AssertionError("tests must not call the real llm service")
+        return self._transcribe(png, prompt)
+
+    def stream_chat(self, messages):
+        raise AssertionError("tests must not call the real llm service")

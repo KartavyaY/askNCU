@@ -2,7 +2,7 @@
 
 import json
 import logging
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -16,6 +16,7 @@ from askncu.config import get_settings
 from askncu_core.clients.feedback import FeedbackClient
 from askncu_core.errors import ServiceError
 from askncu_core.feedback import FeedbackIn
+from askncu_core.streaming import aiter_closing
 
 log = logging.getLogger(__name__)
 
@@ -43,8 +44,10 @@ class ChatRequest(BaseModel):
         return value
 
 
-def _sse(events: Iterator[dict]) -> Iterator[str]:
-    for event in events:
+async def _sse(events: Iterator[dict]) -> AsyncIterator[str]:
+    """Server-sent events from the (blocking) answer generator. If the client goes away,
+    `events` is closed at once, which in turn closes the llm stream."""
+    async for event in aiter_closing(events):
         yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
 

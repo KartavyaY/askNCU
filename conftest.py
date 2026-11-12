@@ -3,7 +3,7 @@
 Apps build themselves (and read settings) when their module is first imported, so the
 values are set at import time, before any test module is collected, for every test dir.
 Environment variables beat .env in settings. FEEDBACK_METRICS_ENABLED is left unset: the
-feedback service defaults to metrics on.
+feedback and llm services default to metrics on.
 """
 
 import os
@@ -16,6 +16,8 @@ _SAFE_OBSERVABILITY_ENV = {
     "LOG_JSON": "false",
     "FEEDBACK_OTEL_EXPORTER_OTLP_ENDPOINT": "",
     "FEEDBACK_LOG_JSON": "false",
+    "LLM_OTEL_EXPORTER_OTLP_ENDPOINT": "",
+    "LLM_LOG_JSON": "false",
 }
 os.environ.update(_SAFE_OBSERVABILITY_ENV)
 
@@ -24,3 +26,15 @@ os.environ.update(_SAFE_OBSERVABILITY_ENV)
 def _observability_off(monkeypatch):
     for name, value in _SAFE_OBSERVABILITY_ENV.items():
         monkeypatch.setenv(name, value)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_llm_clients(monkeypatch):
+    """Safety net: any test that would build a real Gemini/Groq client fails."""
+    from llm_service import llm
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("tests must not create real LLM clients; fake llm.py instead")
+
+    monkeypatch.setattr(llm, "_gemini_client", forbidden)
+    monkeypatch.setattr(llm, "_groq_client", forbidden)

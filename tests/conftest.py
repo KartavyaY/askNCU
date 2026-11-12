@@ -83,12 +83,6 @@ def settings(tmp_path: Path) -> Settings:
         _env_file=None,
         data_dir=tmp_path / "data",
         sources_dir=tmp_path / "sources",
-        # Explicitly blank: Settings also reads os.environ, and real keys exported
-        # in the shell must never reach a test.
-        gemini_api_key="",
-        gemini_model="",
-        groq_api_key="",
-        groq_model="test-model",
         admin_password_hash="",
         session_secret="",
         min_score=0.2,
@@ -108,18 +102,6 @@ def embedder() -> FakeEmbedder:
 
 
 @pytest.fixture(autouse=True)
-def _no_real_llm_clients(monkeypatch):
-    """Safety net: any test that would build a real Gemini/Groq client fails."""
-    from askncu.chat import llm
-
-    def forbidden(*args, **kwargs):
-        raise AssertionError("tests must not create real LLM clients; fake llm.py instead")
-
-    monkeypatch.setattr(llm, "_gemini_client", forbidden)
-    monkeypatch.setattr(llm, "_groq_client", forbidden)
-
-
-@pytest.fixture(autouse=True)
 def _fake_feedback_service():
     """No test may reach the real feedback service (127.0.0.1:8005). Tests that want a
     different client set their own override."""
@@ -130,3 +112,16 @@ def _fake_feedback_service():
     app.dependency_overrides[get_feedback_client] = lambda: FakeFeedbackClient()
     yield
     app.dependency_overrides.pop(get_feedback_client, None)
+
+
+@pytest.fixture(autouse=True)
+def _fake_llm_service(monkeypatch):
+    """No test may reach the real llm service (127.0.0.1:8002). The default fake says
+    Gemini isn't configured and refuses chat/transcribe calls; tests that need a working
+    client pass their own or monkeypatch these factories again."""
+    from askncu import clients
+    from tests.fakes import FakeLLMClient
+
+    fake = FakeLLMClient()
+    monkeypatch.setattr(clients, "get_llm_client", lambda settings=None: fake)
+    monkeypatch.setattr(clients, "get_ocr_llm_client", lambda settings=None: fake)

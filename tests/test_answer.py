@@ -1,7 +1,7 @@
-from askncu.chat import llm
 from askncu.chat.answer import BUSY_MESSAGE, answer
 from askncu.chat.prompt import NO_MATCH_MESSAGE, SYSTEM_PROMPT
 from askncu.store import StoredChunk
+from askncu_core import errors as llm
 
 CHUNKS = [
     StoredChunk("d:1:0", "Refunds are filed within 30 days.", "Hostel SOP", "h.pdf", "pdf", 1, 0.8),
