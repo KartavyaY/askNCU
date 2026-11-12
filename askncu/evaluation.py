@@ -175,22 +175,35 @@ def forbidden_facts(answer: str, facts: Iterable[str]) -> list[str]:
 # --- Retrieval ---------------------------------------------------------------
 
 
-def score_retrieval(case: Case, hits: list[StoredChunk], min_score: float) -> dict[str, Any]:
-    """`hits` are the unfiltered top-k (best first); the threshold is applied here
-    so before/after-filter numbers come from one query."""
-    kept = [h for h in hits if h.score >= min_score]
+def score_retrieval(
+    case: Case,
+    chunks: list[StoredChunk],
+    best_score: float | None,
+    nearest: Iterable[StoredChunk] = (),
+) -> dict[str, Any]:
+    """`chunks` are what retrieval sends to the prompt (best first, already
+    filtered); `best_score` is the best vector similarity, i.e. the gate;
+    `nearest` are the top vector candidates, recorded so gated rows still show
+    their near misses."""
     rank = next(
-        (i for i, h in enumerate(hits, 1) if case.is_expected(h.source, h.page, h.title)), None
+        (i for i, h in enumerate(chunks, 1) if case.is_expected(h.source, h.page, h.title)),
+        None,
     )
     return {
         "id": case.id,
         "type": case.type,
         "style": case.style,
-        "top_score": round(hits[0].score, 4) if hits else None,
-        "rank": rank,  # 1-based rank of the first expected chunk in the raw top-k
-        "kept_hit": rank is not None and hits[rank - 1].score >= min_score,
-        "gated": not kept,  # nothing above the threshold: the LLM would not be called
-        "top": [{"source": h.source, "page": h.page, "score": round(h.score, 4)} for h in hits[:3]],
+        "top_score": round(best_score, 4) if best_score is not None else None,
+        "rank": rank,  # 1-based rank of the first expected chunk among those sent
+        "kept_hit": rank is not None,
+        "gated": not chunks,  # nothing relevant: the LLM would not be called
+        "sent": len(chunks),
+        "top": [
+            {"source": h.source, "page": h.page, "score": round(h.score, 4)} for h in chunks[:3]
+        ],
+        "nearest": [
+            {"source": h.source, "page": h.page, "score": round(float(h.score), 4)} for h in nearest
+        ],
     }
 
 
@@ -218,7 +231,6 @@ def summarise_retrieval(rows: list[dict[str, Any]], top_k: int) -> dict[str, Any
             "hit@1": _rate(sum(1 for k in ranks if k == 1), len(group)),
             "hit@3": _rate(sum(1 for k in ranks if k and k <= 3), len(group)),
             f"hit@{top_k}": _rate(sum(1 for k in ranks if k), len(group)),
-            f"hit@{top_k}_after_threshold": _rate(sum(r["kept_hit"] for r in group), len(group)),
             "mrr": round(sum(1 / k for k in ranks if k) / len(group), 3) if group else None,
         }
 
@@ -235,6 +247,8 @@ def summarise_retrieval(rows: list[dict[str, Any]], top_k: int) -> dict[str, Any
             [r["top_score"] for r in group if r["top_score"] is not None]
         )
     out["misses"] = [r["id"] for r in ans if not r["kept_hit"]]
+    sent = [r["sent"] for r in ans if "sent" in r]
+    out["avg_chunks_sent"] = round(sum(sent) / len(sent), 2) if sent else None
     return out
 
 
@@ -410,7 +424,15 @@ def summarise_answers(rows: list[dict[str, Any]]) -> dict[str, Any]:
 # --- Run bookkeeping (resume / regrade) ---------------------------------------
 
 # Settings that change what an answers run measures; a resumed run warns if they moved.
-COMPARABLE_META = ("top_k", "min_score", "embedding_model", "chunks", "llm")
+COMPARABLE_META = (
+    "top_k",
+    "min_score",
+    "keyword_top_n",
+    "rrf_k",
+    "embedding_model",
+    "chunks",
+    "llm",
+)
 
 
 def needs_run(row: dict[str, Any] | None) -> bool:

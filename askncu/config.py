@@ -25,8 +25,11 @@ class Settings(BaseSettings):
 
     # Embeddings + retrieval
     embedding_model: str = "BAAI/bge-m3"
-    top_k: int = 8
+    top_k: int = Field(8, ge=1)
     min_score: float = 0.45  # cosine similarity; tune with the eval set
+    # Hybrid search: BM25 keyword top-N joins the vector results (0 = vector only)
+    keyword_top_n: int = Field(3, ge=0)
+    rrf_k: int = Field(60, gt=0)  # reciprocal rank fusion constant
 
     # Chunking (characters; ~4 chars per token, so ~800 tokens)
     chunk_chars: int = 3200

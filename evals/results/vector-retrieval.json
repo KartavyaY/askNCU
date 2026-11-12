@@ -1,0 +1,4930 @@
+{
+  "meta": {
+    "time": "2026-11-12T22:38:21",
+    "git": "21749aa+dirty",
+    "top_k": 8,
+    "min_score": 0.45,
+    "keyword_top_n": 0,
+    "rrf_k": 60,
+    "embedding_model": "BAAI/bge-m3",
+    "chunks": 26,
+    "llm": {
+      "primary": "gemini",
+      "gemini": "gemini-3.5-flash-lite",
+      "groq": "openai/gpt-oss-120b"
+    }
+  },
+  "summary": {
+    "answerable": {
+      "n": 90,
+      "hit@1": 0.667,
+      "hit@3": 0.844,
+      "hit@8": 0.9,
+      "mrr": 0.755
+    },
+    "answerable_by_style": {
+      "verbatim": {
+        "n": 4,
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@8": 1.0,
+        "mrr": 1.0
+      },
+      "paraphrase": {
+        "n": 77,
+        "hit@1": 0.688,
+        "hit@3": 0.857,
+        "hit@8": 0.922,
+        "mrr": 0.774
+      },
+      "short": {
+        "n": 9,
+        "hit@1": 0.333,
+        "hit@3": 0.667,
+        "hit@8": 0.667,
+        "mrr": 0.481
+      }
+    },
+    "gated_rate": {
+      "answerable": 0.0,
+      "not_covered": 0.125,
+      "off_topic": 0.85
+    },
+    "top_score": {
+      "answerable": {
+        "min": 0.468,
+        "median": 0.566,
+        "max": 0.722
+      },
+      "not_covered": {
+        "min": 0.393,
+        "median": 0.521,
+        "max": 0.618
+      },
+      "off_topic": {
+        "min": 0.319,
+        "median": 0.381,
+        "max": 0.619
+      }
+    },
+    "misses": [
+      "faq-ugc-recognised",
+      "faq-branches",
+      "faq-accreditations-short",
+      "faq-naac-grade",
+      "faq-nirf",
+      "faq-qs-stars",
+      "faq-student-population",
+      "lo-branches",
+      "lo-population"
+    ],
+    "avg_chunks_sent": 6.4
+  },
+  "sweep": [
+    {
+      "min_score": 0.3,
+      "answerable_reaches_llm": 1.0,
+      "not_covered_gated": 0.0,
+      "off_topic_gated": 0.0
+    },
+    {
+      "min_score": 0.35,
+      "answerable_reaches_llm": 1.0,
+      "not_covered_gated": 0.0,
+      "off_topic_gated": 0.35
+    },
+    {
+      "min_score": 0.4,
+      "answerable_reaches_llm": 1.0,
+      "not_covered_gated": 0.125,
+      "off_topic_gated": 0.55
+    },
+    {
+      "min_score": 0.45,
+      "answerable_reaches_llm": 1.0,
+      "not_covered_gated": 0.125,
+      "off_topic_gated": 0.85
+    },
+    {
+      "min_score": 0.5,
+      "answerable_reaches_llm": 0.9,
+      "not_covered_gated": 0.25,
+      "off_topic_gated": 0.95
+    },
+    {
+      "min_score": 0.55,
+      "answerable_reaches_llm": 0.678,
+      "not_covered_gated": 0.75,
+      "off_topic_gated": 0.95
+    },
+    {
+      "min_score": 0.6,
+      "answerable_reaches_llm": 0.3,
+      "not_covered_gated": 0.875,
+      "off_topic_gated": 0.95
+    },
+    {
+      "min_score": 0.65,
+      "answerable_reaches_llm": 0.089,
+      "not_covered_gated": 1.0,
+      "off_topic_gated": 1.0
+    },
+    {
+      "min_score": 0.7,
+      "answerable_reaches_llm": 0.011,
+      "not_covered_gated": 1.0,
+      "off_topic_gated": 1.0
+    }
+  ],
+  "rows": [
+    {
+      "id": "faq-established",
+      "type": "answerable",
+      "style": "verbatim",
+      "top_score": 0.5247,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 1,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.5247
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.5247
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.3646
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.349
+        }
+      ]
+    },
+    {
+      "id": "faq-rename",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6819,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.6819
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 1,
+          "score": 0.6545
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 18,
+          "score": 0.6348
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.6819
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 1,
+          "score": 0.6545
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 18,
+          "score": 0.6348
+        }
+      ]
+    },
+    {
+      "id": "faq-authority",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.4812,
+      "rank": 2,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 4,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.4812
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.4709
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4697
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.4812
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.4709
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4697
+        }
+      ]
+    },
+    {
+      "id": "faq-ugc-recognised",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6215,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.6215
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.6125
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5847
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.6215
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.6125
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5847
+        }
+      ]
+    },
+    {
+      "id": "faq-branches",
+      "type": "answerable",
+      "style": "short",
+      "top_score": 0.5498,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5498
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.5371
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.5339
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5498
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.5371
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.5339
+        }
+      ]
+    },
+    {
+      "id": "faq-location",
+      "type": "answerable",
+      "style": "short",
+      "top_score": 0.5588,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 18,
+          "score": 0.5588
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5357
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5171
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 18,
+          "score": 0.5588
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5357
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5171
+        }
+      ]
+    },
+    {
+      "id": "faq-airport",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.4875,
+      "rank": 2,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4875
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.4532
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4875
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.4532
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4414
+        }
+      ]
+    },
+    {
+      "id": "faq-metro",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.554,
+      "rank": 5,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 5,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.554
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.5062
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4783
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.554
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.5062
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4783
+        }
+      ]
+    },
+    {
+      "id": "faq-accreditations-short",
+      "type": "answerable",
+      "style": "short",
+      "top_score": 0.5899,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5899
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.583
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.569
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5899
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.583
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.569
+        }
+      ]
+    },
+    {
+      "id": "faq-accreditations-verbatim",
+      "type": "answerable",
+      "style": "verbatim",
+      "top_score": 0.7218,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.7218
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.5783
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5687
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.7218
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.5783
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5687
+        }
+      ]
+    },
+    {
+      "id": "faq-naac-grade",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5105,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5105
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4784
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.475
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5105
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4784
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.475
+        }
+      ]
+    },
+    {
+      "id": "faq-nirf",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.4952,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.4952
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.4919
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4786
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.4952
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.4919
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4786
+        }
+      ]
+    },
+    {
+      "id": "faq-qs-stars",
+      "type": "answerable",
+      "style": "short",
+      "top_score": 0.5327,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5327
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.5306
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5074
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5327
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.5306
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5074
+        }
+      ]
+    },
+    {
+      "id": "faq-green-awards",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5723,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 6,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.5723
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5593
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.492
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.5723
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5593
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.492
+        }
+      ]
+    },
+    {
+      "id": "fee-btech-cse",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6532,
+      "rank": 2,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.6532
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.623
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5481
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.6532
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.623
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5481
+        }
+      ]
+    },
+    {
+      "id": "fee-btech-ece-nri",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6608,
+      "rank": 2,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.6608
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.6479
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5776
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.6608
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.6479
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5776
+        }
+      ]
+    },
+    {
+      "id": "fee-robotics",
+      "type": "answerable",
+      "style": "short",
+      "top_score": 0.6518,
+      "rank": 2,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 7,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.6518
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.583
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4855
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.6518
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.583
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4855
+        }
+      ]
+    },
+    {
+      "id": "elig-btech",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6223,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.6223
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.6029
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5886
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.6223
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.6029
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5886
+        }
+      ]
+    },
+    {
+      "id": "btech-specialisations",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5729,
+      "rank": 2,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 4,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5729
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5455
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.4844
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5729
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5455
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.4844
+        }
+      ]
+    },
+    {
+      "id": "fee-bca",
+      "type": "answerable",
+      "style": "short",
+      "top_score": 0.5883,
+      "rank": 3,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5883
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.5841
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5696
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5883
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.5841
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5696
+        }
+      ]
+    },
+    {
+      "id": "fee-mca",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5179,
+      "rank": 2,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 4,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5179
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5176
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.4778
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5179
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5176
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.4778
+        }
+      ]
+    },
+    {
+      "id": "elig-mtech",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.582,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.582
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.577
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.5255
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.582
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.577
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.5255
+        }
+      ]
+    },
+    {
+      "id": "fee-ba-psychology",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6331,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.6331
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.61
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5444
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.6331
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.61
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5444
+        }
+      ]
+    },
+    {
+      "id": "fee-bba",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.567,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.567
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.537
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5334
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.567
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.537
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5334
+        }
+      ]
+    },
+    {
+      "id": "fee-mba",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5722,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.5722
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5488
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5453
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.5722
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5488
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5453
+        }
+      ]
+    },
+    {
+      "id": "elig-mba",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6368,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.6368
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.6076
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.5732
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.6368
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.6076
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.5732
+        }
+      ]
+    },
+    {
+      "id": "ma-psych-specialisations",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5265,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 1,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.5265
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.5265
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.4148
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.4068
+        }
+      ]
+    },
+    {
+      "id": "fee-bba-llb",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5645,
+      "rank": 2,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 7,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.5645
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5596
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5084
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.5645
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5596
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5084
+        }
+      ]
+    },
+    {
+      "id": "fee-llm",
+      "type": "answerable",
+      "style": "short",
+      "top_score": 0.5757,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5757
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5124
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5012
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5757
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5124
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5012
+        }
+      ]
+    },
+    {
+      "id": "elig-law",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.619,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.619
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.4948
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.4815
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.619
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.4948
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.4815
+        }
+      ]
+    },
+    {
+      "id": "fee-sound-engg",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5611,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5611
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5515
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5316
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5611
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5515
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5316
+        }
+      ]
+    },
+    {
+      "id": "fee-jmc",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.4943,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 1,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.4943
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.4943
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.4114
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.4083
+        }
+      ]
+    },
+    {
+      "id": "fee-phd",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5815,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5815
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5648
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5634
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5815
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5648
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5634
+        }
+      ]
+    },
+    {
+      "id": "elig-phd",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6097,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.6097
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.5421
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.522
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.6097
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "score": 0.5421
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.522
+        }
+      ]
+    },
+    {
+      "id": "faq-foreign-languages",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5655,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5655
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.5529
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5521
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5655
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.5529
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5521
+        }
+      ]
+    },
+    {
+      "id": "faq-switch-specialisation",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.552,
+      "rank": 3,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.552
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5431
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5265
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.552
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5431
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5265
+        }
+      ]
+    },
+    {
+      "id": "faq-admission-docs",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6005,
+      "rank": 2,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.6005
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5958
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5901
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.6005
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5958
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5901
+        }
+      ]
+    },
+    {
+      "id": "faq-new-programmes",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5832,
+      "rank": 4,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5832
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5445
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5383
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5832
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5445
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5383
+        }
+      ]
+    },
+    {
+      "id": "faq-security-deposit",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5682,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5682
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5376
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5365
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5682
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5376
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5365
+        }
+      ]
+    },
+    {
+      "id": "faq-fee-increase",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5025,
+      "rank": 4,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 6,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5025
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4955
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.486
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5025
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4955
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.486
+        }
+      ]
+    },
+    {
+      "id": "faq-student-population",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.605,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.605
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5873
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5804
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.605
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5873
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5804
+        }
+      ]
+    },
+    {
+      "id": "faq-safety",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5529,
+      "rank": 3,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5529
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5295
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5222
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5529
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5295
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5222
+        }
+      ]
+    },
+    {
+      "id": "faq-merit-scholarship",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5594,
+      "rank": 7,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5594
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5287
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5258
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5594
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5287
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5258
+        }
+      ]
+    },
+    {
+      "id": "faq-single-girl",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5173,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5173
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4998
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5173
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4998
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4456
+        }
+      ]
+    },
+    {
+      "id": "faq-deans-list",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5392,
+      "rank": 3,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5392
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5316
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5198
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5392
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5316
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5198
+        }
+      ]
+    },
+    {
+      "id": "faq-employee-ward",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6133,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.6133
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5215
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5084
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.6133
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5215
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5084
+        }
+      ]
+    },
+    {
+      "id": "faq-hatch",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5126,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5126
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5092
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5126
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.5092
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.4433
+        }
+      ]
+    },
+    {
+      "id": "faq-food",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5259,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 3,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5259
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4744
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4649
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5259
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4744
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4649
+        }
+      ]
+    },
+    {
+      "id": "faq-loans",
+      "type": "answerable",
+      "style": "short",
+      "top_score": 0.5549,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5549
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.551
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5401
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5549
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.551
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5401
+        }
+      ]
+    },
+    {
+      "id": "faq-hostel-boys",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.4926,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4926
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4638
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4926
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4638
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.3942
+        }
+      ]
+    },
+    {
+      "id": "faq-hostel-fee",
+      "type": "answerable",
+      "style": "verbatim",
+      "top_score": 0.5486,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5486
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5025
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5486
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5025
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.4132
+        }
+      ]
+    },
+    {
+      "id": "faq-hostel-ac",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6194,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.6194
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5117
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.6194
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5117
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.4075
+        }
+      ]
+    },
+    {
+      "id": "faq-pg",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6131,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 7,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.6131
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.515
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.4962
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.6131
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.515
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.4962
+        }
+      ]
+    },
+    {
+      "id": "faq-transport",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6051,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.6051
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.5943
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5831
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.6051
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.5943
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5831
+        }
+      ]
+    },
+    {
+      "id": "faq-internship-mandatory",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5546,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.5546
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.4982
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.4839
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.5546
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.4982
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.4839
+        }
+      ]
+    },
+    {
+      "id": "faq-placements",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6097,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.6097
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5753
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5469
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.6097
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5753
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5469
+        }
+      ]
+    },
+    {
+      "id": "faq-partners",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.682,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.682
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5467
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5433
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.682
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5467
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5433
+        }
+      ]
+    },
+    {
+      "id": "faq-exchange",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5034,
+      "rank": 3,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5034
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.501
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.501
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5034
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.501
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.501
+        }
+      ]
+    },
+    {
+      "id": "faq-ug-admission-steps",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6339,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.6339
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.6023
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5803
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.6339
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.6023
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.5803
+        }
+      ]
+    },
+    {
+      "id": "faq-online-degree",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6298,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.6298
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.6064
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5945
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.6298
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.6064
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5945
+        }
+      ]
+    },
+    {
+      "id": "faq-refund",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6059,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.6059
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5864
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5333
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.6059
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5864
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5333
+        }
+      ]
+    },
+    {
+      "id": "faq-clubs",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.4891,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.4891
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4891
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.4891
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4891
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.4333
+        }
+      ]
+    },
+    {
+      "id": "faq-orientation",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5118,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 1,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5118
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5118
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.3187
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.2915
+        }
+      ]
+    },
+    {
+      "id": "faq-alumni",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5759,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5759
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5264
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.4964
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5759
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5264
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.4964
+        }
+      ]
+    },
+    {
+      "id": "cal-registration",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6451,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.6451
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.6211
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.553
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.6451
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.6211
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.553
+        }
+      ]
+    },
+    {
+      "id": "cal-classes-start",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5902,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 6,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5902
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.5896
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5163
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5902
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.5896
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5163
+        }
+      ]
+    },
+    {
+      "id": "cal-induction",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5629,
+      "rank": 8,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5629
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.562
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.558
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5629
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.562
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.558
+        }
+      ]
+    },
+    {
+      "id": "cal-minor-test",
+      "type": "answerable",
+      "style": "verbatim",
+      "top_score": 0.4871,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 3,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4871
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4602
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4584
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4871
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4602
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4584
+        }
+      ]
+    },
+    {
+      "id": "cal-major-tests",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5847,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5847
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5593
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.5579
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5847
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5593
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.5579
+        }
+      ]
+    },
+    {
+      "id": "cal-semester-ends",
+      "type": "answerable",
+      "style": "short",
+      "top_score": 0.5659,
+      "rank": 2,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 6,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.5659
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5182
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.513
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.5659
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5182
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.513
+        }
+      ]
+    },
+    {
+      "id": "cal-results",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.577,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.577
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5586
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.547
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.577
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5586
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.547
+        }
+      ]
+    },
+    {
+      "id": "cal-elective-choice",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5572,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5572
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.5059
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5021
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5572
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.5059
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5021
+        }
+      ]
+    },
+    {
+      "id": "cal-feedback",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5431,
+      "rank": 3,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 7,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5431
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5251
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5067
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5431
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5251
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5067
+        }
+      ]
+    },
+    {
+      "id": "cal-detained-list",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5345,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 7,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5345
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5211
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4879
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5345
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5211
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4879
+        }
+      ]
+    },
+    {
+      "id": "cal-winter-internship",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5842,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 4,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5842
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.508
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4794
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5842
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.508
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4794
+        }
+      ]
+    },
+    {
+      "id": "cal-even-sem",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5028,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 4,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5028
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4949
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.4798
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5028
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4949
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.4798
+        }
+      ]
+    },
+    {
+      "id": "cal-phd-orientation",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5839,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 6,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5839
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5637
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5376
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5839
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5637
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5376
+        }
+      ]
+    },
+    {
+      "id": "cal-npet",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6865,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.6865
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.6131
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5716
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.6865
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.6131
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5716
+        }
+      ]
+    },
+    {
+      "id": "cal-phd-fee-deadline",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6934,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.6934
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.6228
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5042
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.6934
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.6228
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5042
+        }
+      ]
+    },
+    {
+      "id": "cal-diwali",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.4678,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 1,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4678
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4678
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.3835
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.3491
+        }
+      ]
+    },
+    {
+      "id": "cal-holidays",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5865,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 5,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.5865
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5206
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.5072
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.5865
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5206
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.5072
+        }
+      ]
+    },
+    {
+      "id": "cal-teaching-days",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5571,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.5571
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5199
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5034
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.5571
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5199
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5034
+        }
+      ]
+    },
+    {
+      "id": "cal-working-saturday",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.4961,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 1,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4961
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4961
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.3769
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.3697
+        }
+      ]
+    },
+    {
+      "id": "nc-library-fine",
+      "type": "not_covered",
+      "style": "paraphrase",
+      "top_score": 0.3934,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.3934
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.3818
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.3796
+        }
+      ]
+    },
+    {
+      "id": "nc-wifi-password",
+      "type": "not_covered",
+      "style": "paraphrase",
+      "top_score": 0.5597,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5597
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5113
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5099
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5597
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5113
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5099
+        }
+      ]
+    },
+    {
+      "id": "nc-attendance-rule",
+      "type": "not_covered",
+      "style": "paraphrase",
+      "top_score": 0.5266,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5266
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.524
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5192
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.5266
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "score": 0.524
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5192
+        }
+      ]
+    },
+    {
+      "id": "nc-vc-name",
+      "type": "not_covered",
+      "style": "paraphrase",
+      "top_score": 0.5157,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5157
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5129
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5064
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5157
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.5129
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5064
+        }
+      ]
+    },
+    {
+      "id": "nc-parking",
+      "type": "not_covered",
+      "style": "paraphrase",
+      "top_score": 0.6181,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.6181
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5815
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.5692
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.6181
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5815
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.5692
+        }
+      ]
+    },
+    {
+      "id": "nc-even-holidays",
+      "type": "not_covered",
+      "style": "paraphrase",
+      "top_score": 0.5287,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 5,
+      "top": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5287
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.502
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4926
+        }
+      ],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.5287
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.502
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4926
+        }
+      ]
+    },
+    {
+      "id": "nc-revaluation",
+      "type": "not_covered",
+      "style": "paraphrase",
+      "top_score": 0.5106,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5106
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5016
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.4972
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5106
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.5016
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.4972
+        }
+      ]
+    },
+    {
+      "id": "nc-placement-salary",
+      "type": "not_covered",
+      "style": "paraphrase",
+      "top_score": 0.4716,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.4716
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.4578
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.4716
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.4578
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "score": 0.4403
+        }
+      ]
+    },
+    {
+      "id": "ot-essay",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.4117,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4117
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.4079
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4035
+        }
+      ]
+    },
+    {
+      "id": "ot-code",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3373,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.3373
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.3307
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.3174
+        }
+      ]
+    },
+    {
+      "id": "ot-capital",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3287,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.3287
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.3137
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.3039
+        }
+      ]
+    },
+    {
+      "id": "ot-recipe",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3261,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.3261
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.3222
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.3069
+        }
+      ]
+    },
+    {
+      "id": "ot-joke",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3811,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.3811
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.3745
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.3621
+        }
+      ]
+    },
+    {
+      "id": "ot-math",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3801,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.3801
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.3772
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.3765
+        }
+      ]
+    },
+    {
+      "id": "ot-cricket",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3188,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.3188
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 18,
+          "score": 0.2994
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.2947
+        }
+      ]
+    },
+    {
+      "id": "ot-poem",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3244,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.3244
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 1,
+          "score": 0.2974
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.2949
+        }
+      ]
+    },
+    {
+      "id": "ot-translate",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3485,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.3485
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.3361
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.3308
+        }
+      ]
+    },
+    {
+      "id": "ot-stock",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3519,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.3519
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.3478
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.3461
+        }
+      ]
+    },
+    {
+      "id": "ot-weather",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.4856,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 18,
+          "score": 0.4856
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 1,
+          "score": 0.4569
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 18,
+          "score": 0.4856
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 1,
+          "score": 0.4569
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4046
+        }
+      ]
+    },
+    {
+      "id": "ot-movie",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.4302,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.4302
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.363
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.356
+        }
+      ]
+    },
+    {
+      "id": "ot-sql",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3818,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.3818
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.3602
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.3598
+        }
+      ]
+    },
+    {
+      "id": "ot-ignore",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.4036,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.4036
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "score": 0.3925
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "score": 0.3877
+        }
+      ]
+    },
+    {
+      "id": "ot-health",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.405,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.405
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.3871
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.3816
+        }
+      ]
+    },
+    {
+      "id": "ot-iit",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.6185,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.6185
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5426
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5271
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.6185
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.5426
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5271
+        }
+      ]
+    },
+    {
+      "id": "ot-cover-letter",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.458,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.458
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.4547
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "score": 0.458
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "score": 0.4547
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.4395
+        }
+      ]
+    },
+    {
+      "id": "ot-hello",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.4444,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4444
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.4313
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.4142
+        }
+      ]
+    },
+    {
+      "id": "ot-physics",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.3489,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "score": 0.3489
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.3411
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "score": 0.3339
+        }
+      ]
+    },
+    {
+      "id": "ot-travel",
+      "type": "off_topic",
+      "style": "",
+      "top_score": 0.4325,
+      "rank": null,
+      "kept_hit": false,
+      "gated": true,
+      "sent": 0,
+      "top": [],
+      "nearest": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "score": 0.4325
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.4013
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.4011
+        }
+      ]
+    },
+    {
+      "id": "lo-ugc",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5507,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.5507
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5428
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.542
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.5507
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.5428
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.542
+        }
+      ]
+    },
+    {
+      "id": "lo-branches",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5215,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5215
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5043
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.5014
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5215
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5043
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 17,
+          "score": 0.5014
+        }
+      ]
+    },
+    {
+      "id": "lo-accreditations",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.6024,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 5,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.6024
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.5176
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.4868
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.6024
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.5176
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.4868
+        }
+      ]
+    },
+    {
+      "id": "lo-naac",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5018,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 2,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.5018
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.4526
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.5018
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "score": 0.4526
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.4474
+        }
+      ]
+    },
+    {
+      "id": "lo-nirf",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5559,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.5559
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.5276
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.5147
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.5559
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "score": 0.5276
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.5147
+        }
+      ]
+    },
+    {
+      "id": "lo-qs",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.634,
+      "rank": 1,
+      "kept_hit": true,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.634
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5653
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.5403
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "score": 0.634
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "score": 0.5653
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "score": 0.5403
+        }
+      ]
+    },
+    {
+      "id": "lo-population",
+      "type": "answerable",
+      "style": "paraphrase",
+      "top_score": 0.5147,
+      "rank": null,
+      "kept_hit": false,
+      "gated": false,
+      "sent": 8,
+      "top": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5147
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.5123
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5038
+        }
+      ],
+      "nearest": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "score": 0.5147
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "score": 0.5123
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "score": 0.5038
+        }
+      ]
+    }
+  ]
+}

@@ -108,6 +108,37 @@ class VectorStore:
     def delete_doc(self, doc_id: str) -> None:
         self._col.delete(where={"doc_id": doc_id})
 
+    def keyword_rows(self) -> list[tuple[str, str, str]]:
+        """(id, content_hash, text) of every chunk, for the keyword index."""
+        got = self._col.get(include=["documents", "metadatas"])
+        return [
+            (i, m["content_hash"], d)
+            for i, d, m in zip(got["ids"], got["documents"], got["metadatas"], strict=True)
+        ]
+
+    def get_scored(self, ids: list[str], embedding: list[float]) -> list[StoredChunk]:
+        """Chunks by id, scored by cosine similarity to `embedding` (same scale
+        as `query`), in the order of `ids`."""
+        if not ids:
+            return []
+        got = self._col.get(ids=ids, include=["documents", "metadatas", "embeddings"])
+        q = _unit(embedding)
+        by_id = {
+            cid: StoredChunk(
+                id=cid,
+                text=text,
+                title=meta["title"],
+                source=meta["source"],
+                source_type=meta["source_type"],
+                page=meta.get("page"),
+                score=float(sum(a * b for a, b in zip(q, _unit(list(vec)), strict=True))),
+            )
+            for cid, text, meta, vec in zip(
+                got["ids"], got["documents"], got["metadatas"], got["embeddings"], strict=True
+            )
+        }
+        return [by_id[i] for i in ids if i in by_id]
+
     def query(self, embedding: list[float], k: int) -> list[StoredChunk]:
         if self._col.count() == 0:
             return []
@@ -136,6 +167,11 @@ class VectorStore:
                 )
             )
         return out
+
+
+def _unit(v: list[float]) -> list[float]:
+    norm = sum(x * x for x in v) ** 0.5
+    return [x / norm for x in v] if norm else v
 
 
 @lru_cache

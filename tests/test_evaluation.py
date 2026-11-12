@@ -179,15 +179,18 @@ def test_missing_facts_reports_absent_ones():
 # --- retrieval scoring -------------------------------------------------------
 
 
-def test_score_retrieval_rank_and_threshold():
+def test_score_retrieval_rank_and_gate():
     c = case()
-    hits = [chunk("FAQ.pdf", 5, 0.6), chunk("FAQ.pdf", 4, 0.44), chunk("FAQ.pdf", 4, 0.3)]
-    row = score_retrieval(c, hits, min_score=0.45)
-    assert row["rank"] == 2
-    assert row["kept_hit"] is False  # found, but below the threshold
-    assert row["gated"] is False
-    assert score_retrieval(c, [chunk("FAQ.pdf", 5, 0.3)], 0.45)["gated"] is True
-    assert score_retrieval(c, [], 0.45) | {"top": []} == {
+    hits = [chunk("FAQ.pdf", 5, 0.6), chunk("FAQ.pdf", 4, 0.44)]  # 0.44: keyword-rescued
+    row = score_retrieval(c, hits, best_score=0.6)
+    assert (row["rank"], row["kept_hit"], row["gated"], row["sent"]) == (2, True, False, 2)
+    assert row["top_score"] == 0.6
+    # title match (uploaded file with a random name)
+    up = StoredChunk(
+        id="x", text="", title="FAQ_X", source="3f9a.pdf", source_type="pdf", page=4, score=0.7
+    )
+    assert score_retrieval(case(expect=[{"source": "FAQ_X", "pages": [4]}]), [up], 0.7)["rank"] == 1
+    assert score_retrieval(c, [], best_score=None) | {"top": []} == {
         "id": "c1",
         "type": "answerable",
         "style": "paraphrase",
@@ -195,8 +198,12 @@ def test_score_retrieval_rank_and_threshold():
         "rank": None,
         "kept_hit": False,
         "gated": True,
+        "sent": 0,
         "top": [],
+        "nearest": [],
     }
+    gated = score_retrieval(c, [], 0.3, nearest=[chunk("FAQ.pdf", 4, 0.3)])
+    assert gated["gated"] and gated["nearest"] == [{"source": "FAQ.pdf", "page": 4, "score": 0.3}]
 
 
 def test_summarise_retrieval_and_sweep():

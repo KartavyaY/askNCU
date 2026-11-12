@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from askncu.chat import llm  # noqa: E402
 from askncu.chat.answer import BUSY_MESSAGE, answer  # noqa: E402
-from askncu.chat.retrieve import retrieve  # noqa: E402
+from askncu.chat.retrieve import search  # noqa: E402
 from askncu.config import get_settings  # noqa: E402
 from askncu.evaluation import (  # noqa: E402
     grade_answer,
@@ -72,6 +72,8 @@ def meta() -> dict:
         "git": sha + ("+dirty" if dirty else ""),
         "top_k": s.top_k,
         "min_score": s.min_score,
+        "keyword_top_n": s.keyword_top_n,
+        "rrf_k": s.rrf_k,
         "embedding_model": s.embedding_model,
         "chunks": get_store().count(),
         "llm": {"primary": s.llm_provider, "gemini": s.gemini_model, "groq": s.groq_model},
@@ -89,14 +91,17 @@ def save(name: str, data: dict) -> Path:
 
 def cmd_retrieval(args: argparse.Namespace) -> None:
     s = get_settings()
-    unfiltered = s.model_copy(update={"min_score": -1.0})  # threshold applied when scoring
+    if args.vector_only:
+        s = s.model_copy(update={"keyword_top_n": 0})
     cases = load_golden(GOLDEN)
-    rows = [
-        score_retrieval(c, retrieve(c.question, settings=unfiltered), s.min_score) for c in cases
-    ]
+    rows = []
+    for c in cases:
+        result = search(c.question, settings=s)
+        rows.append(score_retrieval(c, result.chunks, result.best_score, result.nearest))
     summary = summarise_retrieval(rows, s.top_k)
     sweep = threshold_sweep(rows, [round(0.30 + 0.05 * i, 2) for i in range(9)])
-    path = save(args.name, {"meta": meta(), "summary": summary, "sweep": sweep, "rows": rows})
+    run_meta = {**meta(), "keyword_top_n": s.keyword_top_n}  # --vector-only overrides it
+    path = save(args.name, {"meta": run_meta, "summary": summary, "sweep": sweep, "rows": rows})
 
     a = summary["answerable"]
     print(f"answerable ({a['n']}): " + ", ".join(f"{k}={v}" for k, v in a.items() if k != "n"))
@@ -183,6 +188,7 @@ def main() -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("retrieval", help="retrieval hit rates (no LLM calls)")
     r.add_argument("--name", default="retrieval-latest")
+    r.add_argument("--vector-only", action="store_true", help="turn keyword search off")
     r.set_defaults(func=cmd_retrieval)
     a = sub.add_parser("answers", help="full answers (uses LLM quota)")
     a.add_argument("--name", default="answers-latest")
