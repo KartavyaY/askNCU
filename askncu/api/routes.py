@@ -1,17 +1,23 @@
 """Chat routes."""
 
 import json
+import logging
 from collections.abc import Iterator
-from typing import Annotated, Literal
+from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, Field, field_validator
 
+from askncu.api.deps import get_feedback_client
 from askncu.chat import answer as answer_module
 from askncu.chat.prompt import Turn
-from askncu.config import Settings, get_settings
-from askncu.feedback import save_feedback
+from askncu.config import get_settings
+from askncu_core.clients.feedback import FeedbackClient
+from askncu_core.errors import ServiceError
+from askncu_core.feedback import FeedbackIn
+
+log = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -53,31 +59,13 @@ def chat(req: ChatRequest) -> StreamingResponse:
     )
 
 
-class FeedbackSource(BaseModel):
-    n: int = Field(ge=1, le=50)
-    label: str = Field(max_length=500)
-
-
-class FeedbackRequest(BaseModel):
-    # Anyone on the campus network can post here: treat every field as untrusted
-    # text (the admin view must escape it).
-    model_config = ConfigDict(str_strip_whitespace=True)
-
-    rating: Literal["up", "down"]
-    question: str = Field(min_length=1, max_length=4000)
-    answer: str = Field(min_length=1, max_length=20000)
-    sources: list[FeedbackSource] = Field(default_factory=list, max_length=50)
-
-
 @router.post("/feedback")
 def feedback(
-    req: FeedbackRequest, settings: Annotated[Settings, Depends(get_settings)]
+    req: FeedbackIn, client: Annotated[FeedbackClient, Depends(get_feedback_client)]
 ) -> dict[str, bool]:
-    save_feedback(
-        settings.db_path,
-        rating=req.rating,
-        question=req.question,
-        answer=req.answer,
-        sources=[s.model_dump() for s in req.sources],
-    )
+    try:
+        client.save(req)
+    except ServiceError as exc:
+        log.warning("feedback service failed (%s): %s", exc.kind, exc)
+        raise HTTPException(503, "Couldn't save feedback, try again.") from exc
     return {"ok": True}

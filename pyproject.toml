@@ -21,9 +21,10 @@ dependencies = [
 
 [tool.uv.sources]
 askncu-core = { workspace = true }
+askncu-feedback-service = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/*", "services/*"]
 
 [dependency-groups]
 dev = [
@@ -31,6 +32,7 @@ dev = [
     "httpx2>=2.16.0",
     "pytest>=8.3",
     "ruff>=0.8",
+    "askncu-feedback-service",
 ]
 
 [build-system]
@@ -41,12 +43,13 @@ build-backend = "hatchling.build"
 packages = ["askncu"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "services/feedback/tests"]
+addopts = "--import-mode=importlib"
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = [".", "packages/askncu-core/src"]
+src = [".", "packages/askncu-core/src", "services/feedback/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

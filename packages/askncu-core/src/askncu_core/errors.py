@@ -29,3 +29,11 @@ def kind_for(exc: BaseException) -> ErrorKind:
     if isinstance(exc, LLMBlockedError):
         return "blocked"
     return "error"
+
+
+class ServiceError(Exception):
+    """A call to another askNCU service failed; `kind` says how callers should react."""
+
+    def __init__(self, kind: ErrorKind, message: str = ""):
+        super().__init__(message or kind)
+        self.kind: ErrorKind = kind

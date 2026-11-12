@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     admin_session_hours: float = Field(8, gt=0)
     max_upload_mb: float = Field(20, gt=0)
 
+    # Feedback service (internal URL; never exposed to browsers)
+    feedback_url: str = "http://127.0.0.1:8005"
+    feedback_timeout_s: float = Field(5.0, gt=0)
+
     # Observability (all off by default)
     otel_exporter_otlp_endpoint: str | None = None
     metrics_enabled: bool = False
@@ -64,10 +68,6 @@ class Settings(BaseSettings):
     @property
     def chroma_dir(self) -> Path:
         return self.data_dir / "chroma"
-
-    @property
-    def db_path(self) -> Path:
-        return self.data_dir / "askncu.db"
 
     @property
     def ocr_cache_dir(self) -> Path:

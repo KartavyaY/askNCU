@@ -4,13 +4,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from askncu.api import admin, auth
+from askncu.api.deps import get_feedback_client
 from askncu.api.main import app
 from askncu.config import get_settings
-from askncu.feedback import save_feedback
 from askncu.ingest import library
 from askncu.ingest.indexer import IndexerBusy, get_indexer
 from askncu.ingest.models import Chunk, doc_id_for
 from askncu.ingest.run import IngestReport
+from tests.fakes import FakeFeedbackClient
 
 PASSWORD = "test-only-password"
 HEADERS = {admin.CSRF_HEADER: "1"}
@@ -236,8 +237,12 @@ def test_reindex_and_feedback(env):
     assert fake.starts == 1
     assert "running" in c.get("/admin/api/reindex").json()
 
-    save_feedback(s.db_path, rating="up", question="q1", answer="a1", sources=[])
-    save_feedback(s.db_path, rating="down", question="<b>q2</b>", answer="a2", sources=[])
+    fb = FakeFeedbackClient()
+    fb.rows = [
+        {"rating": "down", "question": "<b>q2</b>", "answer": "a2", "sources": []},
+        {"rating": "up", "question": "q1", "answer": "a1", "sources": []},
+    ]
+    app.dependency_overrides[get_feedback_client] = lambda: fb
     down = c.get("/admin/api/feedback").json()["feedback"]
     assert [f["question"] for f in down] == ["<b>q2</b>"]  # raw text; the page escapes it
     assert len(c.get("/admin/api/feedback", params={"rating": "all"}).json()["feedback"]) == 2
@@ -343,3 +348,23 @@ def test_delete_with_real_indexer(env, embedder):
     assert c.delete("/admin/api/documents/nope", headers=HEADERS).status_code == 404
     st = real.status()
     assert not st.running and not st.queued and runs == []
+
+
+def test_admin_feedback_unavailable_is_503(env):
+    from askncu_core.errors import ServiceError
+
+    app.dependency_overrides[get_feedback_client] = lambda: FakeFeedbackClient(ServiceError("busy"))
+    r = signed_in().get("/admin/api/feedback")
+    assert r.status_code == 503
+    assert "Traceback" not in r.text
+    assert r.json() == {"detail": "Feedback is unavailable right now."}
+
+
+def test_admin_feedback_passes_query_params(env):
+    fb = FakeFeedbackClient()
+    app.dependency_overrides[get_feedback_client] = lambda: fb
+    c = signed_in()
+    c.get("/admin/api/feedback", params={"rating": "all", "limit": 7})
+    c.get("/admin/api/feedback")
+    assert fb.recent_calls == [("all", 7), ("down", 50)]
+    assert c.get("/admin/api/feedback", params={"limit": 201}).status_code == 422

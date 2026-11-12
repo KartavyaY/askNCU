@@ -13,6 +13,7 @@ resolution-markers = [
 members = [
     "askncu",
     "askncu-core",
+    "askncu-feedback-service",
 ]
 
 [[package]]
@@ -188,6 +189,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "askncu-feedback-service" },
     { name = "httpx" },
     { name = "httpx2" },
     { name = "pytest" },
@@ -212,6 +214,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "askncu-feedback-service", editable = "services/feedback" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "httpx2", specifier = ">=2.16.0" },
     { name = "pytest", specifier = ">=8.3" },
@@ -243,6 +246,25 @@ requires-dist = [
     { name = "opentelemetry-instrumentation-httpx", specifier = ">=0.66b2" },
     { name = "opentelemetry-sdk", specifier = ">=1.45.2" },
     { name = "prometheus-client", specifier = ">=0.26.0" },
+]
+
+[[package]]
+name = "askncu-feedback-service"
+version = "0.1.0"
+source = { editable = "services/feedback" }
+dependencies = [
+    { name = "askncu-core" },
+    { name = "fastapi" },
+    { name = "pydantic-settings" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "askncu-core", editable = "packages/askncu-core" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "pydantic-settings", specifier = ">=2.6" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
 ]
 
 [[package]]

@@ -16,12 +16,14 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from askncu.api import auth
+from askncu.api.deps import get_feedback_client
 from askncu.config import Settings, get_settings
-from askncu.feedback import recent_feedback
 from askncu.ingest import library
 from askncu.ingest.indexer import Indexer, IndexerBusy, get_indexer
 from askncu.ingest.models import doc_id_for
 from askncu.store import VectorStore, get_store
+from askncu_core.clients.feedback import FeedbackClient
+from askncu_core.errors import ServiceError
 
 log = logging.getLogger(__name__)
 
@@ -284,11 +286,13 @@ def reindex_status(indexer: IndexerDep):
 
 @router.get("/api/feedback", dependencies=[Admin])
 def feedback(
-    settings: SettingsDep,
+    client: Annotated[FeedbackClient, Depends(get_feedback_client)],
     rating: Literal["up", "down", "all"] = "down",
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ):
-    rows = recent_feedback(
-        settings.db_path, rating=None if rating == "all" else rating, limit=limit
-    )
+    try:
+        rows = client.recent(rating, limit)
+    except ServiceError as exc:
+        log.warning("feedback service failed (%s): %s", exc.kind, exc)
+        raise HTTPException(503, "Feedback is unavailable right now.") from exc
     return {"feedback": rows}
