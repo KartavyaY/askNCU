@@ -16,6 +16,10 @@ data/
 sources/*
 !sources/.gitkeep
 
+# Scratch eval runs (named baselines are committed)
+evals/results/*-latest.json
+evals/results/*.tmp
+
 # OS / editor
 .DS_Store
 .idea/
