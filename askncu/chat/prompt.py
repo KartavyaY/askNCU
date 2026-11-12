@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from askncu.chat.citations import strip_markers
-from askncu.store import StoredChunk
+from askncu_core.schemas import StoredChunk
 
 NO_MATCH_MESSAGE = (
     "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything "

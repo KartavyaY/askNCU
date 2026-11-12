@@ -9,9 +9,9 @@ from askncu import clients
 from askncu.chat.answer import BUSY_MESSAGE, answer
 from askncu.ingest import ocr as ocr_mod
 from askncu.ingest.run import ingest
-from askncu.store import StoredChunk
 from askncu_core.clients.llm import LLMClient
 from askncu_core.errors import LLMBusyError
+from askncu_core.schemas import StoredChunk
 from llm_service import llm
 from llm_service.app import create_app
 from llm_service.settings import Settings as LLMSettings
@@ -100,11 +100,11 @@ def test_ocr_through_the_service_caches_on_the_reported_model(
     on.sources_dir.mkdir(parents=True)
     image_pdf(on.sources_dir / "FAQ.pdf")
 
-    r = ingest(on.sources_dir, store, embedder, on)
+    r = ingest(on.sources_dir, store, on)
     assert (r.ocr_pages_new, r.errors) == (1, [])
     assert len(seen) == 1 and seen[0].startswith(b"\x89PNG")
-    ids = store.query(embedder.embed(["BCA annual fee programme"])[0], 5)
-    assert any("1,65,000" in c.text for c in ids)
+    hits = store.search("BCA annual fee programme").chunks
+    assert any("1,65,000" in c.text for c in hits)
     # One cache file, keyed on the model the service reported.
     files = list(on.ocr_cache_dir.glob("*.json"))
     assert len(files) == 1
@@ -114,7 +114,7 @@ def test_ocr_through_the_service_caches_on_the_reported_model(
     other = ocr_mod.PageOCR(on.ocr_cache_dir, "other-model", lambda p, q: "")._key(seen[0])
     assert files[0].stem != other
     assert len(seen) == 1
-    ingest(on.sources_dir, store, embedder, on)  # second run: from the cache
+    ingest(on.sources_dir, store, on)  # second run: from the cache
     assert len(seen) == 1
 
 

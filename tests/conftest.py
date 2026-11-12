@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 
 from askncu.config import Settings
-from askncu.store import VectorStore
 
 
 def write_pdf(path: Path, pages: list[str]) -> Path:
@@ -85,20 +84,48 @@ def settings(tmp_path: Path) -> Settings:
         sources_dir=tmp_path / "sources",
         admin_password_hash="",
         session_secret="",
-        min_score=0.2,
         chunk_chars=400,
         chunk_overlap_chars=60,
     )
 
 
 @pytest.fixture
-def store(settings: Settings) -> VectorStore:
-    return VectorStore(settings.chroma_dir, settings.embedding_model)
+def embedder() -> FakeEmbedder:
+    return FakeEmbedder()
 
 
 @pytest.fixture
-def embedder() -> FakeEmbedder:
-    return FakeEmbedder()
+def store(settings: Settings, embedder: FakeEmbedder, monkeypatch):
+    """The real search service app (tmp Chroma, fake embedder) behind a SearchClient, in
+    process. Code that builds its own search client gets this one too."""
+    from fastapi.testclient import TestClient
+
+    from askncu import clients
+    from askncu_core.clients.search import SearchClient
+    from search_service.app import create_app
+    from search_service.settings import Settings as SearchSettings
+    from search_service.store import VectorStore
+
+    search_settings = SearchSettings(
+        _env_file=None, data_dir=settings.data_dir, min_score=0.2, warmup=False
+    )
+    backend = VectorStore(search_settings.chroma_dir, search_settings.embedding_model)
+    app = create_app(search_settings, store=backend, embedder=embedder)
+    client = SearchClient(client=TestClient(app))
+    client.backend = backend  # for tests that look at stored metadata directly
+    monkeypatch.setattr(clients, "get_search_client", lambda settings=None: client)
+    return client
+
+
+@pytest.fixture(autouse=True)
+def _fake_search_service(monkeypatch):
+    """No test may reach the real search service (127.0.0.1:8003). Tests that need an
+    index use the `store` fixture, which replaces this."""
+    from askncu import clients
+    from tests.fakes import FakeSearchClient
+
+    fake = FakeSearchClient()
+    monkeypatch.setattr(clients, "get_search_client", lambda settings=None: fake)
 
 
 @pytest.fixture(autouse=True)

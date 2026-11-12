@@ -2,15 +2,12 @@
 
 import re
 from datetime import UTC, datetime
-from functools import lru_cache
 from pathlib import Path
 
 import chromadb
 from chromadb.config import Settings as ChromaSettings
 
-from askncu.config import get_settings
-from askncu.ingest.models import Chunk
-from askncu_core.schemas import DocSummary, StoredChunk
+from askncu_core.schemas import Chunk, DocSummary, StoredChunk
 
 COLLECTION_PREFIX = "askncu"
 
@@ -151,9 +148,3 @@ class VectorStore:
 def _unit(v: list[float]) -> list[float]:
     norm = sum(x * x for x in v) ** 0.5
     return [x / norm for x in v] if norm else v
-
-
-@lru_cache
-def get_store() -> VectorStore:
-    s = get_settings()
-    return VectorStore(s.chroma_dir, s.embedding_model)

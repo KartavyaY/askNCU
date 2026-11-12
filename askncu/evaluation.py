@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from askncu.store import StoredChunk
+from askncu_core.schemas import StoredChunk
 
 TYPES = ("answerable", "not_covered", "off_topic")
 STYLES = ("verbatim", "paraphrase", "short")

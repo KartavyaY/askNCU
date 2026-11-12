@@ -1,4 +1,3 @@
-from askncu.chat.retrieve import retrieve
 from askncu.ingest.loaders import load_pdf
 from askncu.ingest.run import ingest
 from tests.conftest import write_pdf
@@ -20,10 +19,10 @@ def test_ingest_then_retrieve(settings, store, embedder):
             "Library cards are issued at the front desk.",
         ],
     )
-    report = ingest(settings.sources_dir, store, embedder, settings)
+    report = ingest(settings.sources_dir, store, settings)
     assert (report.documents, report.added, report.errors) == (1, 2, [])
 
-    hits = retrieve("hostel fee refund", store, embedder, settings)
+    hits = store.search("hostel fee refund").chunks
     assert hits[0].title == "Hostel SOP"
     assert hits[0].page == 1
 
@@ -31,20 +30,20 @@ def test_ingest_then_retrieve(settings, store, embedder):
 def test_reingest_skips_unchanged_and_removes_deleted(settings, store, embedder):
     settings.sources_dir.mkdir(parents=True)
     pdf = write_pdf(settings.sources_dir / "a.pdf", ["Rule one.", "Rule two."])
-    ingest(settings.sources_dir, store, embedder, settings)
+    ingest(settings.sources_dir, store, settings)
     embedder.calls.clear()
 
-    report = ingest(settings.sources_dir, store, embedder, settings)
+    report = ingest(settings.sources_dir, store, settings)
     assert (report.added, report.updated, report.unchanged) == (0, 0, 2)
     assert embedder.calls == []  # nothing re-embedded
 
     write_pdf(pdf, ["Rule one changed."])  # page 2 gone, page 1 edited
-    report = ingest(settings.sources_dir, store, embedder, settings)
+    report = ingest(settings.sources_dir, store, settings)
     assert (report.updated, report.removed) == (1, 1)
 
     write_pdf(settings.sources_dir / "b.pdf", ["Other doc."])
     pdf.unlink()
-    report = ingest(settings.sources_dir, store, embedder, settings)
+    report = ingest(settings.sources_dir, store, settings)
     assert report.removed == 1  # a.pdf's one remaining chunk
     assert store.count() == 1  # only b.pdf left
 
@@ -53,7 +52,7 @@ def test_bad_file_does_not_stop_run(settings, store, embedder):
     settings.sources_dir.mkdir(parents=True)
     (settings.sources_dir / "broken.pdf").write_bytes(b"not a pdf")
     write_pdf(settings.sources_dir / "ok.pdf", ["Valid page."])
-    report = ingest(settings.sources_dir, store, embedder, settings)
+    report = ingest(settings.sources_dir, store, settings)
     assert report.documents == 1
     assert len(report.errors) == 1
 
@@ -61,16 +60,16 @@ def test_bad_file_does_not_stop_run(settings, store, embedder):
 def test_retrieve_drops_low_scores(settings, store, embedder):
     settings.sources_dir.mkdir(parents=True)
     write_pdf(settings.sources_dir / "a.pdf", ["Hostel fee refund policy."])
-    ingest(settings.sources_dir, store, embedder, settings)
-    assert retrieve("quantum chromodynamics lecture", store, embedder, settings) == []
+    ingest(settings.sources_dir, store, settings)
+    assert store.search("quantum chromodynamics lecture").chunks == []
 
 
 def test_failed_reload_keeps_previous_version(settings, store, embedder):
     settings.sources_dir.mkdir(parents=True)
     pdf = write_pdf(settings.sources_dir / "a.pdf", ["Rule one.", "Rule two."])
-    ingest(settings.sources_dir, store, embedder, settings)
+    ingest(settings.sources_dir, store, settings)
     pdf.write_bytes(b"half-copied garbage")
-    report = ingest(settings.sources_dir, store, embedder, settings)
+    report = ingest(settings.sources_dir, store, settings)
     assert report.removed == 0
     assert len(report.errors) == 1
     assert store.count() == 2
@@ -79,8 +78,8 @@ def test_failed_reload_keeps_previous_version(settings, store, embedder):
 def test_missing_sources_folder_leaves_index_alone(settings, store, embedder):
     settings.sources_dir.mkdir(parents=True)
     write_pdf(settings.sources_dir / "a.pdf", ["Rule one."])
-    ingest(settings.sources_dir, store, embedder, settings)
-    report = ingest(settings.sources_dir / "nope", store, embedder, settings)
+    ingest(settings.sources_dir, store, settings)
+    report = ingest(settings.sources_dir / "nope", store, settings)
     assert report.removed == 0 and report.errors
     assert store.count() == 1
 
@@ -88,22 +87,11 @@ def test_missing_sources_folder_leaves_index_alone(settings, store, embedder):
 def test_empty_sources_folder_leaves_index_alone(settings, store, embedder):
     settings.sources_dir.mkdir(parents=True)
     pdf = write_pdf(settings.sources_dir / "a.pdf", ["Rule one."])
-    ingest(settings.sources_dir, store, embedder, settings)
+    ingest(settings.sources_dir, store, settings)
     pdf.unlink()
-    report = ingest(settings.sources_dir, store, embedder, settings)
+    report = ingest(settings.sources_dir, store, settings)
     assert report.removed == 0 and report.errors
     assert store.count() == 1
-
-
-def test_collection_is_per_embedding_model(settings, embedder):
-    from askncu.store import VectorStore, collection_name
-
-    assert collection_name("BAAI/bge-m3") == "askncu-baai-bge-m3"
-    settings.sources_dir.mkdir(parents=True)
-    write_pdf(settings.sources_dir / "a.pdf", ["Rule one."])
-    ingest(settings.sources_dir, VectorStore(settings.chroma_dir, "model-a"), embedder, settings)
-    assert VectorStore(settings.chroma_dir, "model-b").count() == 0
-    assert VectorStore(settings.chroma_dir, "model-a").count() == 1
 
 
 def test_uploaded_titles_used_and_documents_summary(settings, store, embedder):
@@ -120,7 +108,7 @@ def test_uploaded_titles_used_and_documents_summary(settings, store, embedder):
     (settings.sources_dir / ".titles.json").write_text(
         json.dumps({"3f9a0c1b2d4e5f60.pdf": "Hostel Rules 2026"})
     )
-    report = ingest(settings.sources_dir, store, embedder, settings, ocr=lambda png: None)
+    report = ingest(settings.sources_dir, store, settings, ocr=lambda png: None)
     assert not report.errors, report.errors
 
     docs = store.documents()

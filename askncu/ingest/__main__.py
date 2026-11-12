@@ -7,7 +7,7 @@ from askncu.ingest.run import ingest
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    for noisy in ("httpx", "huggingface_hub", "sentence_transformers"):
+    for noisy in ("httpx",):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     report = ingest()
     print(report)

@@ -22,8 +22,8 @@ from askncu.evaluation import (
     summarise_retrieval,
     threshold_sweep,
 )
-from askncu.store import StoredChunk
 from askncu_core.errors import LLMBusyError
+from askncu_core.schemas import StoredChunk
 
 GOLDEN = Path(__file__).resolve().parent.parent / "evals" / "golden.jsonl"
 

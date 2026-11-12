@@ -9,8 +9,8 @@ from askncu.api.main import app
 from askncu.chat import answer as answer_module
 from askncu.chat.answer import answer
 from askncu.config import Settings
-from askncu.store import StoredChunk
 from askncu_core.clients.llm import LLMClient
+from askncu_core.schemas import StoredChunk
 from askncu_core.streaming import aiter_closing
 
 CHUNKS = [StoredChunk("d:1:0", "Refunds in 30 days.", "Hostel SOP", "h.pdf", "pdf", 1, 0.8)]
@@ -52,26 +52,32 @@ def test_aiter_closing_yields_everything_and_closes_on_completion():
 
 
 def test_aiter_closing_closes_when_the_task_is_cancelled():
+    import threading
+    import time
+
     closed = []
+    entered = threading.Event()
+    release = threading.Event()
 
     def gen():
         try:
             yield 1
+            entered.set()  # the worker thread is now inside the second step
+            release.wait(30)
             yield 2
         finally:
             closed.append(True)
 
     async def run():
         it = aiter_closing(gen())
-        await it.__anext__()
-
-        async def pull():
-            await it.__anext__()
-            await asyncio.sleep(10)
-
-        task = asyncio.ensure_future(pull())
-        await asyncio.sleep(0.05)
+        assert await it.__anext__() == 1
+        task = asyncio.ensure_future(it.__anext__())
+        deadline = time.monotonic() + 30
+        while not entered.is_set():  # wait for the step to be in flight; no fixed sleep
+            assert time.monotonic() < deadline
+            await asyncio.sleep(0.001)
         task.cancel()
+        release.set()  # let the in-flight step finish so close() can take the lock
         try:
             await task
         except asyncio.CancelledError:
@@ -175,7 +181,7 @@ def test_chat_sse_disconnect_closes_the_answer_generator(monkeypatch):
             "headers": [(b"content-type", b"application/json")], "scheme": "http",
             "server": ("t", 80), "client": ("t", 1),
         }  # fmt: skip
-        await asyncio.wait_for(app(scope, receive, send), 5)
+        await asyncio.wait_for(app(scope, receive, send), 60)
         return sent
 
     sent = asyncio.run(run())

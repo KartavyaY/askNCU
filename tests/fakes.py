@@ -43,3 +43,14 @@ class FakeLLMClient:
 
     def stream_chat(self, messages):
         raise AssertionError("tests must not call the real llm service")
+
+
+class FakeSearchClient:
+    """Default search client in tests: any use fails loudly (use the `store` fixture for a
+    working in-process search service)."""
+
+    def __getattr__(self, name):
+        def refuse(*args, **kwargs):
+            raise AssertionError(f"tests must not call the real search service ({name})")
+
+        return refuse

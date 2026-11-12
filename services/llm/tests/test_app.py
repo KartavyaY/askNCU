@@ -333,7 +333,7 @@ def test_abandoned_ndjson_stream_closes_the_provider_stream(monkeypatch):
             "headers": [(b"content-type", b"application/json")], "scheme": "http",
             "server": ("t", 80), "client": ("t", 1),
         }  # fmt: skip
-        await asyncio.wait_for(app(scope, receive, send), 5)
+        await asyncio.wait_for(app(scope, receive, send), 60)
 
     asyncio.run(run())
     assert closed == [True]

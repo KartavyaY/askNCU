@@ -203,7 +203,7 @@ def test_list_and_delete_hand_copied_document(env, embedder):
     (s.sources_dir / "Calendar.pdf").write_bytes(b"%PDF-")
     doc_id = doc_id_for("Calendar.pdf")
     c1 = _chunk(doc_id, "Calendar.pdf", "Calendar")
-    store.upsert([c1], embedder.embed([c1.text]))
+    store.upsert([c1])
     c = signed_in()
     docs = c.get("/admin/api/documents").json()["documents"]
     assert docs[0]["chunks"] == 1 and docs[0]["status"] == "indexed" and docs[0]["indexed_at"]
@@ -315,7 +315,7 @@ def test_upload_into_missing_sources_folder(env, embedder):
         p.unlink()
     s.sources_dir.rmdir()
     c1 = _chunk("d1", "Old.pdf", "Old")
-    store.upsert([c1], embedder.embed([c1.text]))
+    store.upsert([c1])
     r = send()
     assert r.status_code == 503
     assert not s.sources_dir.exists()
@@ -325,7 +325,7 @@ def test_upload_into_missing_sources_folder(env, embedder):
 def test_delete_document_whose_file_is_gone(env, embedder):
     _, _, store = env
     c1 = _chunk("gone1", "Gone.pdf", "Gone")
-    store.upsert([c1], embedder.embed([c1.text]))
+    store.upsert([c1])
     c = signed_in()
     docs = c.get("/admin/api/documents").json()["documents"]
     assert docs[0]["status"] == "file_missing"
@@ -368,3 +368,59 @@ def test_admin_feedback_passes_query_params(env):
     c.get("/admin/api/feedback")
     assert fb.recent_calls == [("all", 7), ("down", 50)]
     assert c.get("/admin/api/feedback", params={"limit": 201}).status_code == 422
+
+
+def _indexed_pdf(s, store, name="A.pdf"):
+    from askncu_core.schemas import Chunk
+
+    (s.sources_dir / name).write_bytes(b"%PDF-")
+    doc = doc_id_for(name)
+    store.upsert([Chunk(f"{doc}:1:0", doc, "Rule one.", "pdf", name, "A", 1, "h1")])
+    return doc
+
+
+def test_delete_index_failure_keeps_the_file(env):
+    from askncu_core.errors import ServiceError
+    from tests.test_search_down import Flaky
+
+    s, _, store = env
+    doc = _indexed_pdf(s, store)
+    app.dependency_overrides[admin._store] = lambda: Flaky(store, fail=("delete_doc",))
+    r = signed_in().delete(f"/admin/api/documents/{doc}", headers=HEADERS)
+    assert r.status_code == 503 and "Traceback" not in r.text
+    assert (s.sources_dir / "A.pdf").exists()  # nothing lost: the admin can retry
+    assert store.count() == 1
+    assert ServiceError  # the failure came from the search client
+
+
+def test_delete_removes_the_index_entry_before_the_file(env, monkeypatch):
+    s, _, store = env
+    doc = _indexed_pdf(s, store)
+    order = []
+    real_delete_doc = store.delete_doc
+    store.delete_doc = lambda d: order.append("index") or real_delete_doc(d)
+    real_delete_file = library.delete_file
+    monkeypatch.setattr(
+        library, "delete_file", lambda *a: order.append("file") or real_delete_file(*a)
+    )
+    assert signed_in().delete(f"/admin/api/documents/{doc}", headers=HEADERS).status_code == 200
+    assert order == ["index", "file"]
+    assert store.count() == 0 and not (s.sources_dir / "A.pdf").exists()
+
+
+def test_file_delete_failure_after_index_delete_is_logged_not_a_stack_trace(
+    env, monkeypatch, caplog
+):
+    s, _, store = env
+    doc = _indexed_pdf(s, store)
+
+    def broken(*a):
+        raise PermissionError("read-only")
+
+    monkeypatch.setattr(library, "delete_file", broken)
+    with caplog.at_level("ERROR"):
+        r = signed_in().delete(f"/admin/api/documents/{doc}", headers=HEADERS)
+    assert r.status_code == 500 and "Traceback" not in r.text
+    assert "removed from search" in r.json()["detail"]
+    assert store.count() == 0  # the index entry is gone; a re-index would bring the file back
+    assert "indexed again at the next re-index" in caplog.text

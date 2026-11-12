@@ -15,14 +15,15 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from askncu import clients
 from askncu.api import auth
 from askncu.api.deps import get_feedback_client
 from askncu.config import Settings, get_settings
 from askncu.ingest import library
 from askncu.ingest.indexer import Indexer, IndexerBusy, get_indexer
 from askncu.ingest.models import doc_id_for
-from askncu.store import VectorStore, get_store
 from askncu_core.clients.feedback import FeedbackClient
+from askncu_core.clients.search import SearchClient
 from askncu_core.errors import ServiceError
 
 log = logging.getLogger(__name__)
@@ -38,11 +39,16 @@ SettingsDep = Annotated[Settings, Depends(get_settings)]
 IndexerDep = Annotated[Indexer, Depends(get_indexer)]
 
 
-def _store() -> VectorStore:
-    return get_store()
+def _store(settings: SettingsDep) -> SearchClient:
+    return clients.get_search_client(settings)
 
 
-StoreDep = Annotated[VectorStore, Depends(_store)]
+StoreDep = Annotated[SearchClient, Depends(_store)]
+
+
+def _search_unavailable(exc: ServiceError) -> HTTPException:
+    log.warning("search service failed: %s", exc)
+    return HTTPException(503, "The search service is unavailable. Try again in a moment.")
 
 
 def require_admin(request: Request, settings: SettingsDep) -> None:
@@ -119,7 +125,7 @@ def logout(request: Request, response: Response) -> dict[str, bool]:
 # ---------- documents ----------
 
 
-def _documents(settings: Settings, store: VectorStore) -> list[dict[str, Any]]:
+def _documents(settings: Settings, store: SearchClient) -> list[dict[str, Any]]:
     sources_dir = settings.sources_dir
     indexed = store.documents()
     titles = library.load_titles(sources_dir) if sources_dir.is_dir() else {}
@@ -169,8 +175,12 @@ def _documents(settings: Settings, store: VectorStore) -> list[dict[str, Any]]:
 
 @router.get("/api/documents", dependencies=[Admin])
 def list_documents(settings: SettingsDep, store: StoreDep, indexer: IndexerDep):
+    try:
+        documents = _documents(settings, store)
+    except ServiceError as exc:
+        raise _search_unavailable(exc) from exc
     return {
-        "documents": _documents(settings, store),
+        "documents": documents,
         "indexer": asdict(indexer.status()),
         "max_upload_mb": settings.max_upload_mb,
         "allowed": sorted(library.FILE_TYPES),
@@ -181,7 +191,7 @@ def _too_big(settings: Settings) -> HTTPException:
     return HTTPException(413, f"Files can be at most {settings.max_upload_mb:g} MB.")
 
 
-def _prepare_sources_dir(settings: Settings, store: VectorStore) -> None:
+def _prepare_sources_dir(settings: Settings, store: SearchClient) -> None:
     sources_dir = settings.sources_dir
     if not sources_dir.is_dir():
         if store.count() > 0:
@@ -209,7 +219,10 @@ async def upload_document(
         library.upload_extension(filename)
     except library.UploadError as exc:
         raise HTTPException(415, str(exc)) from exc
-    await run_in_threadpool(_prepare_sources_dir, settings, store)
+    try:
+        await run_in_threadpool(_prepare_sources_dir, settings, store)
+    except ServiceError as exc:
+        raise _search_unavailable(exc) from exc
     sources_dir = settings.sources_dir
     tmp, final = library.new_upload_path(sources_dir, filename)
     title = library.clean_title(filename)
@@ -256,14 +269,31 @@ def delete_document(doc_id: str, settings: SettingsDep, store: StoreDep, indexer
             path = library.find_file(sources_dir, doc_id) if sources_dir.is_dir() else None
             if path is None and doc_id not in store.doc_ids():
                 raise HTTPException(404, "Document not found.")
+            # Index first: if the search service fails, nothing is lost (the file stays and
+            # the admin can retry). Answers stop citing the document right away.
+            store.delete_doc(doc_id)
             if path is not None:
-                library.delete_file(sources_dir, path)
+                try:
+                    library.delete_file(sources_dir, path)
+                except OSError as exc:
+                    log.error(
+                        "Removed %s from the index but couldn't delete the file (%s); "
+                        "it will be indexed again at the next re-index",
+                        path.name,
+                        exc,
+                    )
+                    raise HTTPException(
+                        500,
+                        "The document was removed from search, but its file couldn't be "
+                        "deleted, so it will come back at the next re-index. Try again.",
+                    ) from exc
                 log.info("Admin deleted %s", path.name)
-            store.delete_doc(doc_id)  # answers stop citing it right away
     except IndexerBusy as exc:
         raise HTTPException(
             409, "Re-indexing or another change is in progress. Try again in a moment."
         ) from exc
+    except ServiceError as exc:  # retrying works: the file may be gone but the index entry isn't
+        raise _search_unavailable(exc) from exc
     return {"ok": True}
 
 

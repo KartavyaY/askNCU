@@ -12,21 +12,13 @@ Measured in the retrieval evals: keyword rescue fixes narrow questions about lon
 list-like pages that vector search ranks low.
 """
 
-from dataclasses import dataclass
-
-from askncu.chat.keyword import KeywordIndex
-from askncu.config import Settings, get_settings
-from askncu.ingest.embed import Embedder, get_embedder
-from askncu.store import StoredChunk, VectorStore, get_store
+from askncu_core.schemas import Retrieval, StoredChunk
+from search_service.embed import Embedder
+from search_service.keyword import KeywordIndex
+from search_service.settings import Settings
+from search_service.store import VectorStore
 
 _keyword_index = KeywordIndex()
-
-
-@dataclass(frozen=True)
-class Retrieval:
-    chunks: list[StoredChunk]  # what goes to the prompt, best first
-    best_score: float | None  # best vector similarity (the gate); None if the index is empty
-    nearest: tuple[StoredChunk, ...] = ()  # top vector candidates, for eval diagnostics
 
 
 def rrf(rankings: list[list[str]], k: int) -> dict[str, float]:
@@ -38,17 +30,15 @@ def rrf(rankings: list[list[str]], k: int) -> dict[str, float]:
     return scores
 
 
-def search(
-    question: str,
-    store: VectorStore | None = None,
-    embedder: Embedder | None = None,
-    settings: Settings | None = None,
-) -> Retrieval:
-    settings = settings or get_settings()
-    store = store or get_store()
-    embedder = embedder or get_embedder()
-
+def search(question: str, store: VectorStore, embedder: Embedder, settings: Settings) -> Retrieval:
     [vector] = embedder.embed([question])
+    return search_with_vector(question, vector, store, settings)
+
+
+def search_with_vector(
+    question: str, vector: list[float], store: VectorStore, settings: Settings
+) -> Retrieval:
+    """Everything after embedding, so callers can embed outside any index lock."""
     pool = store.query(vector, max(settings.top_k * 4, 32))
     if not pool:
         return Retrieval([], None)
@@ -84,10 +74,7 @@ def search(
 
 
 def retrieve(
-    question: str,
-    store: VectorStore | None = None,
-    embedder: Embedder | None = None,
-    settings: Settings | None = None,
+    question: str, store: VectorStore, embedder: Embedder, settings: Settings
 ) -> list[StoredChunk]:
     """Chunks for the prompt, best first; empty if nothing is relevant."""
     return search(question, store, embedder, settings).chunks

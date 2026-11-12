@@ -23,7 +23,6 @@ sys.path.insert(0, str(ROOT))
 
 from askncu import clients  # noqa: E402
 from askncu.chat.answer import BUSY_MESSAGE, answer  # noqa: E402
-from askncu.chat.retrieve import search  # noqa: E402
 from askncu.config import get_settings  # noqa: E402
 from askncu.evaluation import (  # noqa: E402
     grade_answer,
@@ -38,7 +37,6 @@ from askncu.evaluation import (  # noqa: E402
     summarise_retrieval,
     threshold_sweep,
 )
-from askncu.store import get_store  # noqa: E402
 from askncu_core.errors import ServiceError  # noqa: E402
 
 GOLDEN = ROOT / "evals" / "golden.jsonl"
@@ -60,8 +58,22 @@ def llm_stamp() -> dict | None:
     }
 
 
-def meta() -> dict:
-    s = get_settings()
+def search_info(required: bool = False) -> dict:
+    """Retrieval settings and index size from the search service. Retrieval runs need it;
+    for other commands an unreachable service just leaves the stamp fields empty."""
+    try:
+        return clients.get_search_client().info()
+    except ServiceError as exc:
+        if required:
+            raise SystemExit(
+                f"search service unreachable at {get_settings().search_url} ({exc.kind}): "
+                "retrieval evals need it: start the search service (port 8003)"
+            ) from exc
+        return {}
+
+
+def meta(info: dict | None = None) -> dict:
+    info = search_info() if info is None else info
     try:
         sha = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True
@@ -86,12 +98,12 @@ def meta() -> dict:
     return {
         "time": datetime.now().isoformat(timespec="seconds"),
         "git": sha + ("+dirty" if dirty else ""),
-        "top_k": s.top_k,
-        "min_score": s.min_score,
-        "keyword_top_n": s.keyword_top_n,
-        "rrf_k": s.rrf_k,
-        "embedding_model": s.embedding_model,
-        "chunks": get_store().count(),
+        "top_k": info.get("top_k"),
+        "min_score": info.get("min_score"),
+        "keyword_top_n": info.get("keyword_top_n"),
+        "rrf_k": info.get("rrf_k"),
+        "embedding_model": info.get("embedding_model"),
+        "chunks": info.get("chunks"),
         "llm": llm_stamp(),
     }
 
@@ -106,17 +118,19 @@ def save(name: str, data: dict) -> Path:
 
 
 def cmd_retrieval(args: argparse.Namespace) -> None:
-    s = get_settings()
-    if args.vector_only:
-        s = s.model_copy(update={"keyword_top_n": 0})
+    info = search_info(required=True)
+    client = clients.get_search_client()
+    keyword_top_n = 0 if args.vector_only else None  # None: the service's own setting
     cases = load_golden(GOLDEN)
     rows = []
     for c in cases:
-        result = search(c.question, settings=s)
+        result = client.search(c.question, keyword_top_n=keyword_top_n)
         rows.append(score_retrieval(c, result.chunks, result.best_score, result.nearest))
-    summary = summarise_retrieval(rows, s.top_k)
+    summary = summarise_retrieval(rows, info["top_k"])
     sweep = threshold_sweep(rows, [round(0.30 + 0.05 * i, 2) for i in range(9)])
-    run_meta = {**meta(), "keyword_top_n": s.keyword_top_n}  # --vector-only overrides it
+    run_meta = {**meta(info)}
+    if args.vector_only:
+        run_meta["keyword_top_n"] = 0  # the stamp records what this run used
     path = save(args.name, {"meta": run_meta, "summary": summary, "sweep": sweep, "rows": rows})
 
     a = summary["answerable"]

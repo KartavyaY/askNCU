@@ -19,11 +19,10 @@ from askncu.chat.prompt import (
     build_messages,
     source_label,
 )
-from askncu.chat.retrieve import retrieve
 from askncu.config import Settings, get_settings
-from askncu.store import StoredChunk
 from askncu_core.clients.llm import TextStream
 from askncu_core.errors import LLMBusyError
+from askncu_core.schemas import StoredChunk
 
 log = logging.getLogger(__name__)
 
@@ -47,12 +46,13 @@ def answer(
     question: str,
     history: list[Turn] | None = None,
     *,
-    retriever: Callable[[str], list[StoredChunk]] = retrieve,
+    retriever: Callable[[str], list[StoredChunk]] | None = None,
     stream_chat: Callable[[list[dict[str, str]]], TextStream] | None = None,
     settings: Settings | None = None,
 ) -> Iterator[Event]:
     settings = settings or get_settings()
     stream_chat = stream_chat or clients.get_llm_client(settings).stream_chat
+    retriever = retriever or (lambda q: clients.get_search_client(settings).search(q).chunks)
     history = history or []
 
     try:

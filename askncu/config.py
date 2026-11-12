@@ -19,13 +19,11 @@ class Settings(BaseSettings):
     llm_read_timeout_s: float = Field(320.0, gt=0)
     ocr_read_timeout_s: float = Field(180.0, gt=0)
 
-    # Embeddings + retrieval
-    embedding_model: str = "BAAI/bge-m3"
-    top_k: int = Field(8, ge=1)
-    min_score: float = 0.45  # cosine similarity; tune with the eval set
-    # Hybrid search: BM25 keyword top-N joins the vector results (0 = vector only)
-    keyword_top_n: int = Field(3, ge=0)
-    rrf_k: int = Field(60, gt=0)  # reciprocal rank fusion constant
+    # Search service (internal URL; it alone opens the index and loads the embedding model).
+    # Retrieval settings (TOP_K, MIN_SCORE, ...) are its SEARCH_* variables.
+    search_url: str = "http://127.0.0.1:8003"
+    search_timeout_s: float = Field(30.0, gt=0)
+    index_timeout_s: float = Field(600.0, gt=0)  # upserts embed on a CPU: can be slow
 
     # Chunking (characters; ~4 chars per token, so ~800 tokens)
     chunk_chars: int = 3200
@@ -60,10 +58,6 @@ class Settings(BaseSettings):
     # Storage
     data_dir: Path = Path("data")
     sources_dir: Path = Path("sources")
-
-    @property
-    def chroma_dir(self) -> Path:
-        return self.data_dir / "chroma"
 
     @property
     def ocr_cache_dir(self) -> Path:

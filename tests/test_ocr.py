@@ -200,19 +200,15 @@ def test_ingest_ocr_page_is_searchable_cached_and_flagged(settings, store, embed
     fake = FakeTranscriber()
 
     def run():
-        return ingest(
-            src, store, embedder, settings, ocr=PageOCR(settings.ocr_cache_dir, "m", fake)
-        )
+        return ingest(src, store, settings, ocr=PageOCR(settings.ocr_cache_dir, "m", fake))
 
     r = run()
     assert (r.added, r.ocr_pages_new, r.ocr_pages_cached, r.errors) == (2, 1, 0, [])
     assert "1 pages read from images (1 new, 0 cached, 1 Gemini requests)" in str(r)
 
-    from askncu.chat.retrieve import retrieve
-
-    hits = retrieve("BCA annual fee programme", store, embedder, settings)
+    hits = store.search("BCA annual fee programme").chunks
     assert hits[0].page == 2 and "1,65,000" in hits[0].text
-    meta = store._col.get(ids=[f"{hits[0].id}"], include=["metadatas"])["metadatas"][0]
+    meta = store.backend._col.get(ids=[f"{hits[0].id}"], include=["metadatas"])["metadatas"][0]
     assert meta["extraction"] == "ocr"
 
     r = run()
@@ -224,12 +220,10 @@ def test_busy_on_update_keeps_previous_version(settings, store, embedder):
     src = settings.sources_dir
     src.mkdir(parents=True)
     pdf = image_pdf(src / "FAQ.pdf")
-    ingest(
-        src, store, embedder, settings, ocr=PageOCR(settings.ocr_cache_dir, "m", FakeTranscriber())
-    )
+    ingest(src, store, settings, ocr=PageOCR(settings.ocr_cache_dir, "m", FakeTranscriber()))
     image_pdf(pdf, text_pages=("Intro page changed.",), image_pages=2)  # new uncached page
     busy = PageOCR(settings.ocr_cache_dir, "m", FakeTranscriber(error=llm.LLMBusyError("429")))
-    r = ingest(src, store, embedder, settings, ocr=busy)
+    r = ingest(src, store, settings, ocr=busy)
     assert (r.removed, r.updated) == (0, 0)
     assert "previous version kept" in r.errors[0]
     assert store.count() == 2
@@ -240,7 +234,7 @@ def test_busy_on_first_ingest_says_not_indexed_yet(settings, store, embedder):
     src.mkdir(parents=True)
     image_pdf(src / "FAQ.pdf")
     busy = PageOCR(settings.ocr_cache_dir, "m", FakeTranscriber(error=llm.LLMBusyError("429")))
-    r = ingest(src, store, embedder, settings, ocr=busy)
+    r = ingest(src, store, settings, ocr=busy)
     assert "not indexed yet" in r.errors[0] and store.count() == 0
 
 
@@ -249,9 +243,9 @@ def test_unreadable_page_on_new_pdf_still_indexes_text_pages(settings, store, em
     src.mkdir(parents=True)
     image_pdf(src / "FAQ.pdf")
     blocked = FakeTranscriber(error=llm.LLMBlockedError("recitation"))
-    r = ingest(src, store, embedder, settings, ocr=PageOCR(settings.ocr_cache_dir, "m", blocked))
+    r = ingest(src, store, settings, ocr=PageOCR(settings.ocr_cache_dir, "m", blocked))
     assert (r.added, r.errors) == (1, []) and "page 2" in r.warnings[0]
-    r = ingest(src, store, embedder, settings, ocr=PageOCR(settings.ocr_cache_dir, "m", blocked))
+    r = ingest(src, store, settings, ocr=PageOCR(settings.ocr_cache_dir, "m", blocked))
     assert blocked.calls == 2  # cached failure: no new requests on the second run
     assert r.unchanged == 1
 
@@ -279,7 +273,7 @@ def test_default_ocr_wiring(settings, monkeypatch, store, embedder):
     on = settings.model_copy(update={"ocr_min_interval_s": 0})
     on.sources_dir.mkdir(parents=True)
     image_pdf(on.sources_dir / "FAQ.pdf")
-    r = ingest(on.sources_dir, store, embedder, on)  # no ocr= : default wiring
+    r = ingest(on.sources_dir, store, on)  # no ocr= : default wiring
     assert r.ocr_pages_new == 1 and seen == [(ocr_mod.OCR_PROMPT[:10], True)]
 
 
@@ -317,7 +311,7 @@ def test_llm_down_only_the_pdf_keeps_its_previous_version(settings, monkeypatch,
     on = settings.model_copy(update={"ocr_min_interval_s": 0})
     up = FakeLLMClient(info={"ocr_model": "g"}, transcribe=lambda png, prompt: TABLE)
     monkeypatch.setattr(clients, "get_ocr_llm_client", lambda settings=None: up)
-    assert ingest(src, store, embedder, on).errors == []
+    assert ingest(src, store, on).errors == []
     before = store.hashes_for_doc(doc_id_for("FAQ.pdf"))
     assert before
 
@@ -330,7 +324,7 @@ def test_llm_down_only_the_pdf_keeps_its_previous_version(settings, monkeypatch,
 
     down = FakeLLMClient(info=ServiceError("busy"))
     monkeypatch.setattr(clients, "get_ocr_llm_client", lambda settings=None: down)
-    r = ingest(src, store, embedder, on)
+    r = ingest(src, store, on)
     assert store.hashes_for_doc(doc_id_for("Rules.docx"))  # the docx still indexed
     assert store.hashes_for_doc(doc_id_for("FAQ.pdf")) == before  # PDF untouched
     assert len(r.errors) == 1

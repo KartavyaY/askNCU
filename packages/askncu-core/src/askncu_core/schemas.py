@@ -49,3 +49,10 @@ class DocSummary:
     title: str  # for FAQ sheets, a question; callers use the file's title instead
     chunks: int
     indexed_at: str | None  # ISO time the newest chunk changed; None if indexed before tracking
+
+
+@dataclass(frozen=True)
+class Retrieval:
+    chunks: list[StoredChunk]  # what goes to the prompt, best first
+    best_score: float | None  # best vector similarity (the gate); None if the index is empty
+    nearest: tuple[StoredChunk, ...] = ()  # top vector candidates, for eval diagnostics

@@ -18,6 +18,9 @@ _SAFE_OBSERVABILITY_ENV = {
     "FEEDBACK_LOG_JSON": "false",
     "LLM_OTEL_EXPORTER_OTLP_ENDPOINT": "",
     "LLM_LOG_JSON": "false",
+    "SEARCH_OTEL_EXPORTER_OTLP_ENDPOINT": "",
+    "SEARCH_LOG_JSON": "false",
+    "SEARCH_WARMUP": "false",
 }
 os.environ.update(_SAFE_OBSERVABILITY_ENV)
 
@@ -38,3 +41,14 @@ def _no_real_llm_clients(monkeypatch):
 
     monkeypatch.setattr(llm, "_gemini_client", forbidden)
     monkeypatch.setattr(llm, "_groq_client", forbidden)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_embedding_model(monkeypatch):
+    """Safety net: loading the real sentence-transformers model fails the test."""
+    from search_service import embed
+
+    def forbidden(self, *args, **kwargs):
+        raise AssertionError("tests must not load the real embedding model; use FakeEmbedder")
+
+    monkeypatch.setattr(embed.SentenceTransformerEmbedder, "__init__", forbidden)

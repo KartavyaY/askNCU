@@ -4,9 +4,9 @@ import math
 
 import pytest
 
-from askncu.chat.keyword import BM25, KeywordIndex, tokenize
-from askncu.chat.retrieve import retrieve, rrf, search
-from askncu.ingest.models import Chunk, sha256
+from askncu_core.schemas import Chunk
+from search_service.keyword import BM25, KeywordIndex, tokenize
+from search_service.retrieve import retrieve, rrf, search
 
 DIM = 4
 
@@ -39,7 +39,7 @@ def add(store, cid: str, text: str, vector: list[float], page: int = 1) -> None:
                 source="f.pdf",
                 title="F",
                 page=page,
-                content_hash=sha256(text),
+                content_hash=f"h-{cid}",
             )
         ],
         [vector],

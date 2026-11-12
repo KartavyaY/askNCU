@@ -24,6 +24,16 @@ def test_failure_clears_running():
     assert not st.running and st.failed
 
 
+def _wait_idle(ix, seconds=30):
+    """Poll until the indexer is idle; a generous deadline, never a fixed sleep."""
+    import time
+
+    deadline = time.monotonic() + seconds
+    while ix.running or ix.status().queued:
+        assert time.monotonic() < deadline, "indexer did not become idle"
+        time.sleep(0.005)
+
+
 def test_start_while_running_queues_another_run():
     gate = threading.Event()
     calls = []
@@ -40,10 +50,7 @@ def test_start_while_running_queues_another_run():
     assert ix.start() is False  # queued
     assert ix.status().queued
     gate.set()
-    for _ in range(200):
-        if not ix.running:
-            break
-        threading.Event().wait(0.01)
+    _wait_idle(ix)
     assert not ix.running
     assert len(calls) == 2
 
@@ -67,6 +74,7 @@ def test_exclusive_refused_during_a_run():
         with ix.exclusive():
             pass
     gate.set()
+    _wait_idle(ix)  # don't leave the background run going into the next test
 
 
 def test_exclusive_body_error_clears_state_and_runs_queued():

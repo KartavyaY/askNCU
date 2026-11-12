@@ -1,7 +1,6 @@
 import dataclasses
 
 import askncu.ingest.models as models
-import askncu.store as store
 import askncu_core.errors as errors
 import askncu_core.schemas as schemas
 from askncu_core.errors import kind_for
@@ -9,6 +8,8 @@ from askncu_core.errors import kind_for
 
 def test_reexports_are_the_same_objects():
     assert models.Chunk is schemas.Chunk
+    from search_service import store
+
     assert store.StoredChunk is schemas.StoredChunk
     assert store.DocSummary is schemas.DocSummary
     from llm_service import llm

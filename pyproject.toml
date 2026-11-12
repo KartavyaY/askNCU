@@ -8,8 +8,6 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
     "pydantic-settings>=2.6",
-    "chromadb>=1.5.9",
-    "sentence-transformers>=6.2.0",
     "pymupdf>=2.1",
     "python-docx>=1.2.0",
     "openpyxl>=3.1.5",
@@ -21,6 +19,12 @@ dependencies = [
 askncu-core = { workspace = true }
 askncu-feedback-service = { workspace = true }
 askncu-llm-service = { workspace = true }
+askncu-search-service = { workspace = true }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.uv.workspace]
 members = ["packages/*", "services/*"]
@@ -33,6 +37,7 @@ dev = [
     "ruff>=0.8",
     "askncu-feedback-service",
     "askncu-llm-service",
+    "askncu-search-service",
 ]
 
 [build-system]
@@ -43,13 +48,17 @@ build-backend = "hatchling.build"
 packages = ["askncu"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "services/feedback/tests", "services/llm/tests"]
+testpaths = ["tests", "services/feedback/tests", "services/llm/tests", "services/search/tests"]
 addopts = "--import-mode=importlib"
+filterwarnings = [
+    # SearchClient passes a per-request timeout; a TestClient (tests only) objects to that.
+    "ignore:You should not use the 'timeout' argument with the TestClient",
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = [".", "packages/askncu-core/src", "services/feedback/src", "services/llm/src"]
+src = [".", "packages/askncu-core/src", "services/feedback/src", "services/llm/src", "services/search/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
