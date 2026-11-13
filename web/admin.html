@@ -8,8 +8,9 @@
   <meta name="robots" content="noindex">
   <title>askNCU admin</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/app.css">
-  <link rel="stylesheet" href="/admin.css">
+  <!-- ?v=2 makes browsers drop copies cached before web/ was served with Cache-Control: no-cache (2026-11-13). Files are revalidated on every load now, so this needn't be bumped again. -->
+  <link rel="stylesheet" href="/app.css?v=2">
+  <link rel="stylesheet" href="/admin.css?v=2">
 </head>
 <body class="admin">
   <header class="top">
@@ -85,6 +86,6 @@
     </div>
   </main>
 
-  <script src="/admin.js" defer></script>
+  <script src="/admin.js?v=2" defer></script>
 </body>
 </html>

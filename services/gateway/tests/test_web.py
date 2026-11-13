@@ -12,7 +12,7 @@ def test_root_serves_chat_page():
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
     assert "askNCU" in r.text
-    assert 'src="app.js"' in r.text
+    assert 'src="app.js?v=' in r.text and 'src="lib.js?v=' in r.text
 
 
 def test_static_assets_served():
@@ -68,3 +68,17 @@ def test_chat_page_treats_413_like_422():
     an over-size request must show the "too long" notice, not leave the tab stuck."""
     js = (WEB_DIR / "app.js").read_text(encoding="utf-8")
     assert "response.status === 422 || response.status === 413" in js
+
+
+def test_a_page_error_is_not_reported_as_a_network_problem():
+    """A JS error after the server replied (e.g. a stale cached lib.js) must not show the
+    "Couldn't reach askNCU" network notice: guard the source, as for the status check."""
+    js = (WEB_DIR / "app.js").read_text(encoding="utf-8")
+    assert "reached = true;" in js
+    assert "} else if (reached) {" in js
+    assert "couldn't show this answer. Reload the page" in js
+
+
+def test_versioned_asset_urls_are_served():
+    for url in ("/app.js?v=2", "/lib.js?v=2", "/app.css?v=2", "/admin.js?v=2", "/admin.css?v=2"):
+        assert client.get(url).status_code == 200, url

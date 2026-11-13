@@ -7,7 +7,8 @@
   <meta name="theme-color" content="#87272a">
   <title>askNCU</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css">
+  <!-- ?v=2 makes browsers drop copies cached before web/ was served with Cache-Control: no-cache (2026-11-13). Files are revalidated on every load now, so this needn't be bumped again. -->
+  <link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
   <header class="top">
@@ -53,7 +54,7 @@
     </div>
   </footer>
 
-  <script src="lib.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="lib.js?v=2" defer></script>
+  <script src="app.js?v=2" defer></script>
 </body>
 </html>

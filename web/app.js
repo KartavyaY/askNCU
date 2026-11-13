@@ -283,6 +283,7 @@ async function ask(question, turnHistory = turns.slice()) {
   updateComposer();
   let text = "";
   let finished = false;
+  let reached = false; // the server replied: a later failure is not a network problem
 
   try {
     const response = await fetch("/chat", {
@@ -291,6 +292,7 @@ async function ask(question, turnHistory = turns.slice()) {
       body: JSON.stringify({ question, history: historyPayload(turnHistory) }),
       signal: controller.signal,
     });
+    reached = true;
     if (response.status === 422 || response.status === 413) {
       showNotice(bot, `That question is too long or couldn't be read. Please keep it under ${MAX_CHARS} characters.`, question);
       finished = true;
@@ -305,7 +307,15 @@ async function ask(question, turnHistory = turns.slice()) {
           bot.bubble.textContent = text; // plain text while streaming
           scrollToBottom();
         } else if (ev.type === "done") {
-          renderDone(bot, question, ev);
+          try {
+            renderDone(bot, question, ev);
+          } catch (renderErr) {
+            // A page bug (e.g. a stale cached lib.js), not the network: say so honestly.
+            console.error(renderErr);
+            showNotice(bot, "askNCU couldn't show this answer. Reload the page (Ctrl+Shift+R or Cmd+Shift+R) and try again.", question);
+            finished = true;
+            break;
+          }
           turns.push({ role: "user", content: question }, { role: "assistant", content: ev.answer || "" });
           finished = true;
           break; // nothing after "done" may replace the verified answer
@@ -324,6 +334,9 @@ async function ask(question, turnHistory = turns.slice()) {
     if (!finished) {
       if (err && err.name === "AbortError") {
         showNotice(bot, "Stopped. This partial answer wasn't checked, so it isn't shown.", question);
+      } else if (reached) {
+        console.error(err);
+        showNotice(bot, "The connection was interrupted before the answer finished. Please try again.", question);
       } else {
         showNotice(bot, "Couldn't reach askNCU. Check your connection to the campus network and try again.", question);
       }
