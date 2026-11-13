@@ -1,11 +1,14 @@
 """Base HTTP client helper for calls between services."""
 
+import logging
 from collections.abc import Mapping
 
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from starlette.datastructures import Headers
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.types import Receive, Scope, Send
 
 from askncu_core.errors import ERROR_KINDS, ErrorKind
 
@@ -13,6 +16,16 @@ from askncu_core.errors import ERROR_KINDS, ErrorKind
 # A browser page can't add a custom header to a simple cross-site request, so a service that
 # requires it rejects forged form/text POSTs.
 INTERNAL_HEADER = "X-AskNCU-Internal"
+
+log = logging.getLogger("askncu.http")
+
+
+def with_internal_header(caller: Mapping[str, str] | None = None) -> httpx.Headers:
+    """The caller's headers plus `X-AskNCU-Internal: 1`. Headers are case-insensitive, so a
+    caller's `x-askncu-internal: 0` is replaced, never sent next to ours."""
+    headers = httpx.Headers(caller or {})
+    headers[INTERNAL_HEADER] = "1"
+    return headers
 
 
 def make_client(
@@ -77,6 +90,27 @@ def kind_from_exception(exc: BaseException) -> ErrorKind:
     return "error"
 
 
+class _JsonTrustedHostMiddleware(TrustedHostMiddleware):
+    """TrustedHostMiddleware whose refusal is `400 {"kind":"error",...}` JSON, not plain text:
+    callers branch on `kind`, and a body without one must not be read as "busy". It logs only
+    the rejected Host value."""
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if self.allow_any or scope["type"] != "http":
+            await super().__call__(scope, receive, send)
+            return
+        host = Headers(scope=scope).get("host", "").split(":")[0]
+        if any(
+            p == "*" or host == p or (p.startswith("*") and host.endswith(p[1:]))
+            for p in self.allowed_hosts
+        ):
+            await self.app(scope, receive, send)
+            return
+        log.warning("rejected request with Host header %r", host[:100])
+        resp = JSONResponse({"kind": "error", "detail": "Invalid host header."}, status_code=400)
+        await resp(scope, receive, send)
+
+
 def add_internal_guard(app: FastAPI, allowed_hosts: list[str]) -> None:
     """Guard for an internal service that has no auth of its own.
 
@@ -93,4 +127,4 @@ def add_internal_guard(app: FastAPI, allowed_hosts: list[str]) -> None:
             )
         return await call_next(request)
 
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
+    app.add_middleware(_JsonTrustedHostMiddleware, allowed_hosts=allowed_hosts)

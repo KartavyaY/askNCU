@@ -13,7 +13,11 @@ from .helpers import build_app, make_settings
 
 
 def test_post_via_gateway_then_read_via_admin(tmp_path):
-    svc = TestClient(create_app(FeedbackSettings(_env_file=None, data_dir=tmp_path / "fb")))
+    svc = TestClient(
+        create_app(
+            FeedbackSettings(_env_file=None, data_dir=tmp_path / "fb", allowed_hosts=["testserver"])
+        )
+    )
     client = FeedbackClient(client=svc)
     app = build_app(
         make_settings(

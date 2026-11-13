@@ -4,13 +4,19 @@ import json
 import math
 
 import pytest
-from fastapi.testclient import TestClient
+from fastapi.testclient import TestClient as RawClient
 
+from askncu_core.http import INTERNAL_HEADER
 from search_service.app import create_app
 from search_service.settings import Settings
 from search_service.store import VectorStore, collection_name
 
 from .conftest import FakeEmbedder  # noqa: TID252
+
+
+def TestClient(app, **kw):  # noqa: N802
+    """Like our clients: sends the internal header the service requires."""
+    return RawClient(app, headers={INTERNAL_HEADER: "1"}, **kw)
 
 
 def chunk(cid, text, doc="d1", page=1, source="a.pdf", title="A", stype="pdf"):
@@ -173,7 +179,9 @@ def test_health_does_not_load_the_model_or_open_the_index(tmp_path, monkeypatch)
     monkeypatch.setattr(
         "search_service.app.VectorStore", lambda *a, **k: opened.append(a) or pytest.fail("opened")
     )
-    s = Settings(_env_file=None, data_dir=tmp_path / "data", warmup=False)
+    s = Settings(
+        _env_file=None, data_dir=tmp_path / "data", warmup=False, allowed_hosts=["testserver"]
+    )
     c = TestClient(create_app(s))
     assert c.get("/health").json() == {"status": "ok", "model_ready": False}
     assert opened == []
@@ -191,7 +199,9 @@ def test_warmup_runs_in_a_background_thread(tmp_path, monkeypatch):
         release.wait(30)
 
     monkeypatch.setattr("search_service.app.Backend.warm_up", slow_warm)
-    s = Settings(_env_file=None, data_dir=tmp_path / "data", warmup=True)
+    s = Settings(
+        _env_file=None, data_dir=tmp_path / "data", warmup=True, allowed_hosts=["testserver"]
+    )
     with TestClient(create_app(s)) as c:  # runs the lifespan
         assert started.wait(30)
         assert c.get("/health").status_code == 200  # not blocked by the warm-up
@@ -281,7 +291,9 @@ def test_ready_waits_for_the_model_while_index_reads_already_work(tmp_path, monk
             return [[1.0, 0.0] for _ in texts]
 
     monkeypatch.setattr(mod, "SentenceTransformerEmbedder", SlowModel)
-    s = Settings(_env_file=None, data_dir=tmp_path / "data", warmup=True)
+    s = Settings(
+        _env_file=None, data_dir=tmp_path / "data", warmup=True, allowed_hosts=["testserver"]
+    )
     with TestClient(create_app(s)) as c:
         assert loading.wait(30)
         assert c.get("/health").json() == {"status": "ok", "model_ready": False}
@@ -413,7 +425,9 @@ def _kick_app(tmp_path, model_cls, monkeypatch):
     from search_service import app as mod
 
     monkeypatch.setattr(mod, "SentenceTransformerEmbedder", model_cls)
-    s = Settings(_env_file=None, data_dir=tmp_path / "data", warmup=False)
+    s = Settings(
+        _env_file=None, data_dir=tmp_path / "data", warmup=False, allowed_hosts=["testserver"]
+    )
     return TestClient(create_app(s))
 
 
@@ -484,3 +498,56 @@ def test_ready_does_not_start_a_load_when_everything_is_ready(settings):
     c = TestClient(app)
     assert c.get("/ready").status_code == 200
     assert app.state.backend._loading is False
+
+
+# ------------------------------------------------------------ internal guard
+
+
+def test_changes_without_the_internal_header_are_403_and_do_nothing(settings):
+    embedder = FakeEmbedder()
+    store = VectorStore(settings.chroma_dir, settings.embedding_model)
+    app = create_app(settings, store=store, embedder=embedder)
+    raw = RawClient(app)  # no header, like a forged browser request
+    body = {"chunks": [chunk("a", "text")]}
+    for r in (
+        raw.post("/v1/search", json={"question": "q"}),
+        raw.put("/v1/chunks", json=body),
+        raw.post("/v1/chunks/delete", json={"ids": ["a"]}),
+        raw.delete("/v1/docs/d1"),
+        raw.put("/v1/chunks", json=body, headers={INTERNAL_HEADER: "0"}),
+    ):
+        assert r.status_code == 403
+        assert r.json() == {"kind": "error", "detail": "Missing internal request header."}
+    assert embedder.calls == []
+    assert store.count() == 0
+    # with the header the same request works
+    ok = RawClient(app, headers={INTERNAL_HEADER: "1"}).put("/v1/chunks", json=body)
+    assert ok.status_code == 200 and store.count() == 1
+
+
+def test_bad_host_is_400(settings):
+    app = create_app(settings, store=None, embedder=FakeEmbedder())
+    c = RawClient(app, headers={INTERNAL_HEADER: "1"})
+    assert c.get("/health", headers={"host": "evil.example"}).status_code == 400
+    assert (
+        c.post("/v1/search", json={"question": "q"}, headers={"host": "evil.example"}).status_code
+        == 400
+    )
+
+
+def test_read_only_routes_need_no_header(parts, settings):
+    c = RawClient(create_app(settings, embedder=FakeEmbedder()))
+    assert c.get("/health").status_code == 200
+    assert c.get("/metrics").status_code == 200
+    assert c.get("/ready").status_code in (200, 503)  # open to GET either way (not 403)
+    assert c.get("/v1/count").status_code == 200
+
+
+def test_default_allowed_hosts_include_the_compose_name(monkeypatch):
+    monkeypatch.delenv("SEARCH_ALLOWED_HOSTS", raising=False)
+    assert Settings(_env_file=None).allowed_hosts == ["127.0.0.1", "localhost", "search"]
+
+
+def test_allowed_hosts_come_from_the_env_as_json(monkeypatch):
+    monkeypatch.setenv("SEARCH_ALLOWED_HOSTS", '["search.internal"]')
+    assert Settings(_env_file=None).allowed_hosts == ["search.internal"]

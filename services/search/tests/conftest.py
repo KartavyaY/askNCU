@@ -33,7 +33,12 @@ class FakeEmbedder:
 
 @pytest.fixture
 def settings(tmp_path) -> Settings:
-    return Settings(_env_file=None, data_dir=tmp_path / "data", warmup=False)
+    return Settings(
+        _env_file=None,
+        data_dir=tmp_path / "data",
+        warmup=False,
+        allowed_hosts=["testserver", "search"],
+    )
 
 
 @pytest.fixture

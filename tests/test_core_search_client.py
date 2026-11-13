@@ -159,3 +159,42 @@ def test_info_and_construction():
         SearchClient()
     c = SearchClient("http://127.0.0.1:1", read_timeout=30, write_timeout=600)
     assert c._write_timeout == 600
+
+
+def test_every_request_sends_the_internal_header_and_it_wins():
+    from askncu_core.http import INTERNAL_HEADER
+
+    seen = []
+
+    def handler(request):
+        seen.append((request.method, request.url.path, request.headers.get(INTERNAL_HEADER)))
+        return httpx.Response(
+            200,
+            json={"chunks": [], "best_score": None, "nearest": [], "count": 0, "docs": {},
+                  "hashes": {}},
+        )  # fmt: skip
+
+    c = _client(handler)
+    c.search("q")
+    c.count()
+    c.documents()
+    c.hashes_for_doc("d")
+    c.info()
+    c.upsert([Chunk("d:0", "d", "t", "pdf", "a.pdf", "T", 1, "h")])
+    c.delete_ids(["d:0"])
+    c.delete_doc("d")
+    assert len(seen) == 8 and all(h == "1" for _, _, h in seen)
+    # a caller header can't override it
+    c._request("POST", "/v1/search", json={}, headers={INTERNAL_HEADER: "0"})
+    assert seen[-1][2] == "1"
+
+
+def test_lower_case_caller_internal_header_is_replaced_not_duplicated():
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get_list("x-askncu-internal"))
+        return httpx.Response(200, json={"count": 0})
+
+    _client(handler)._request("POST", "/v1/search", json={}, headers={"x-askncu-internal": "0"})
+    assert seen == [["1"]]

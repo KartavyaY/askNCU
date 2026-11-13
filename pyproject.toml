@@ -38,6 +38,7 @@ dev = [
     "askncu-gateway-service",
     "askncu-llm-service",
     "askncu-search-service",
+    "pyyaml>=6.0.3",
 ]
 
 [build-system]
@@ -50,6 +51,7 @@ packages = ["askncu"]
 [tool.pytest.ini_options]
 testpaths = ["tests", "services/chat/tests", "services/documents/tests", "services/feedback/tests", "services/gateway/tests", "services/llm/tests", "services/search/tests"]
 addopts = "--import-mode=importlib"
+markers = ["e2e: Docker Compose end-to-end test (needs ASKNCU_E2E=1)"]
 filterwarnings = [
     # SearchClient passes a per-request timeout; a TestClient (tests only) objects to that.
     "ignore:You should not use the 'timeout' argument with the TestClient",

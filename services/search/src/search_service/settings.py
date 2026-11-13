@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     # Load the embedding model in the background at startup so the first question isn't slow.
     warmup: bool = True
 
+    # Host names this service answers to (DNS-rebinding guard); the last is its Compose name.
+    allowed_hosts: list[str] = ["127.0.0.1", "localhost", "search"]
+
     # Internal service on a private network: its /metrics is never published.
     metrics_enabled: bool = True
     otel_exporter_otlp_endpoint: str | None = None

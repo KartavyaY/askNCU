@@ -27,6 +27,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from prometheus_client import CollectorRegistry, Counter, Gauge
 
+from askncu_core.http import add_internal_guard
 from askncu_core.observability import get_metrics_registry, setup_observability
 from askncu_core.schemas import Chunk
 from askncu_core.search import (
@@ -142,6 +143,7 @@ def create_app(
         metrics=settings.metrics_enabled,
         json_logs=settings.log_json,
     )
+    add_internal_guard(app, settings.allowed_hosts)
     registry = get_metrics_registry(app) or CollectorRegistry()
     gated_total = Counter(
         "retrieval_gated", "Questions stopped before the LLM (nothing relevant)", registry=registry

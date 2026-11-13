@@ -127,8 +127,11 @@ def feedback(
 
 
 async def _probe(name: str, client: httpx.AsyncClient, url: str) -> tuple[str, str]:
+    # search is probed on /ready (store open AND model loaded), so it shows "down" while the
+    # model loads; the other services have no warm-up, so their /health is enough.
+    path = "/ready" if name == "search" else "/health"
     try:
-        resp = await client.get(f"{url.rstrip('/')}/health")
+        resp = await client.get(f"{url.rstrip('/')}{path}")
     except (httpx.HTTPError, OSError):
         return name, "down"
     return name, "ok" if resp.status_code == 200 else "down"
@@ -137,7 +140,8 @@ async def _probe(name: str, client: httpx.AsyncClient, url: str) -> tuple[str, s
 @router.get("/health")
 async def health(request: Request, settings: SettingsDep) -> dict:
     """Combined health: 200 always, `status` is "ok" only if every service answered its
-    own /health (2 s each, checked concurrently). Needs no auth and reveals only names."""
+    own /health (search: /ready, so "down" while its model loads; 2 s each, checked
+    concurrently). Needs no auth and reveals only names."""
     targets = {
         "chat": settings.chat_url,
         "search": settings.search_url,

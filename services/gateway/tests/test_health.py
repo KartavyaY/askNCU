@@ -17,7 +17,8 @@ def probe(handler, **settings) -> dict:
     """GET /health with `handler(service_name, request)` standing in for the network."""
 
     async def serve(request: httpx.Request) -> httpx.Response:
-        assert request.url.path == "/health"  # only the health routes are ever probed
+        # only the health routes are ever probed; search is probed on /ready
+        assert request.url.path == ("/ready" if PORTS[request.url.port] == "search" else "/health")
         return await handler(PORTS[request.url.port], request)
 
     app = build_app(make_settings(**settings), health_transport=httpx.MockTransport(serve))
@@ -102,7 +103,7 @@ def test_probes_use_the_configured_urls():
         "http://documents:4/health",
         "http://feedback:5/health",
         "http://llm:3/health",
-        "http://search:2/health",
+        "http://search:2/ready",
     ]
 
 
@@ -114,3 +115,16 @@ def test_health_needs_no_session_and_hides_service_details():
     r = TestClient(app).get("/health")
     assert set(r.json()) == {"status", "services"}
     assert "secret" not in r.text
+
+
+def test_search_is_down_while_its_model_loads():
+    """search answers /health (liveness) at once but /ready only after the model loaded."""
+
+    async def handler(name, request):
+        if name == "search":
+            return httpx.Response(503, json={"status": "loading"})
+        return httpx.Response(200)
+
+    body = probe(handler)
+    assert body["status"] == "degraded"
+    assert body["services"]["search"] == "down"

@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     max_tokens: int = 2000  # reasoning models spend part of this on thinking
     temperature: float = 0.2
 
+    # Host names this service answers to (DNS-rebinding guard); the last is its Compose name.
+    allowed_hosts: list[str] = ["127.0.0.1", "localhost", "llm"]
+
     # Internal service on a private network: its /metrics is never published.
     metrics_enabled: bool = True
     otel_exporter_otlp_endpoint: str | None = None

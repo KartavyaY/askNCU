@@ -30,7 +30,7 @@ import httpx
 
 from askncu_core.chat import BUSY_MESSAGE, ERROR_MESSAGE
 from askncu_core.errors import ServiceError
-from askncu_core.http import INTERNAL_HEADER, kind_from_response, make_client
+from askncu_core.http import INTERNAL_HEADER, kind_from_response, make_client, with_internal_header
 
 _HEADERS = {INTERNAL_HEADER: "1"}
 
@@ -141,7 +141,7 @@ class ChatClient:
     async def open(self, body: bytes, headers: Mapping[str, str] | None = None) -> ChatReply:
         """POST `body` (sent as is) to /chat and return the open reply. `headers` are added
         to the internal header (a proxy passes `X-Forwarded-For` and the content type)."""
-        send = {**(headers or {}), **_HEADERS}
+        send = with_internal_header(headers)
         stack = AsyncExitStack()
         try:
             if self._async_client is not None:

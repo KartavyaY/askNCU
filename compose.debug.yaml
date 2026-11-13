@@ -1,0 +1,19 @@
+# Publishes the internal services on LOOPBACK ONLY, so host CLIs and evals can reach the stack:
+#   docker compose -f compose.yaml -f compose.debug.yaml up -d
+#   uv run python evals/run_evals.py retrieval        # SEARCH_URL=http://127.0.0.1:8003
+#   uv run python -m askncu.ingest                    # DOCUMENTS_URL=http://127.0.0.1:8004
+#
+# NEVER USE THIS ON THE CAMPUS MACHINE. These services have no authentication: documents is an
+# open upload/delete API and llm an open Gemini/Groq proxy. The 127.0.0.1 prefix must stay.
+# (Anyone with a login on the same machine can still reach them.)
+services:
+  chat:
+    ports: ["127.0.0.1:8001:8001"]
+  llm:
+    ports: ["127.0.0.1:8002:8002"]
+  search:
+    ports: ["127.0.0.1:8003:8003"]
+  documents:
+    ports: ["127.0.0.1:8004:8004"]
+  feedback:
+    ports: ["127.0.0.1:8005:8005"]

@@ -125,3 +125,36 @@ def test_internal_guard_requires_the_header_on_changes_and_checks_the_host():
     evil = TestClient(app, base_url="http://evil.example")
     assert evil.get("/g").status_code == 400  # host check runs first
     assert evil.post("/p").status_code == 400
+
+
+def test_bad_host_is_a_json_400_with_kind_error_and_is_logged(caplog):
+    import logging
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from askncu_core.http import add_internal_guard
+
+    app = FastAPI()
+    add_internal_guard(app, ["testserver"])
+
+    @app.get("/g")
+    def read():
+        return {"ok": True}
+
+    evil = TestClient(app, base_url="http://evil.example:8002")
+    with caplog.at_level(logging.WARNING, logger="askncu.http"):
+        r = evil.get("/g", headers={"cookie": "secret=1"})
+    assert r.status_code == 400
+    assert r.json() == {"kind": "error", "detail": "Invalid host header."}
+    assert "evil.example" in caplog.text
+    assert "secret" not in caplog.text
+
+
+def test_with_internal_header_wins_whatever_the_caller_casing():
+    from askncu_core.http import INTERNAL_HEADER, with_internal_header
+
+    h = with_internal_header({"x-askncu-internal": "0", "X-Forwarded-For": "10.0.0.1"})
+    assert h.get_list(INTERNAL_HEADER) == ["1"]
+    assert h["x-forwarded-for"] == "10.0.0.1"
+    assert with_internal_header(None).get_list(INTERNAL_HEADER) == ["1"]

@@ -1,0 +1,226 @@
+# askNCU on Docker Compose. Start: docker compose up --build -d
+#
+# NETWORK EXPOSURE
+# - The gateway is the ONLY service with a published port. It binds to loopback by default;
+#   on the campus machine set GATEWAY_BIND=0.0.0.0 in .env, and limit port 8000 to the campus
+#   network with the machine's firewall. On a Linux host, ports Docker publishes bypass ufw:
+#   restrict them in the DOCKER-USER chain instead.
+# - chat, llm, search, documents and feedback use `expose` only. They have no auth of
+#   their own (documents is an upload/delete API, llm an open Gemini/Groq proxy), so never
+#   add `ports:` to them. For host CLIs use compose.debug.yaml (loopback only).
+# - Jaeger, Prometheus and Grafana are published on 127.0.0.1 only.
+#
+# SECRETS
+# - No env_file: each service gets only the variables it needs, interpolated from the repo
+#   .env. Only llm receives GEMINI_/GROQ_ keys; only the gateway receives the admin secrets.
+#   `${VAR:-default}` is used because an empty string is NOT "unset" for these settings.
+#
+# DATA
+# - Named volumes (one per owner). To start with the existing index, run
+#   scripts/seed_volumes.sh once before the first `up`.
+#
+# WORKERS
+# - Every service runs ONE uvicorn worker. search (Chroma + BM25 in memory) and documents
+#   (the indexer lock and thread) must stay at one.
+
+# Fixed project name: volumes are <project>_<volume>, so `up` and scripts/seed_volumes.sh agree
+# whatever the checkout folder is called. -p / COMPOSE_PROJECT_NAME still override it (the
+# e2e test uses -p askncu-e2e).
+name: askncu
+
+x-restart: &restart
+  restart: unless-stopped
+
+# Healthchecks use python (python:3.12-slim has no curl).
+
+services:
+  gateway:
+    <<: *restart
+    build: { context: ., dockerfile: services/gateway/Dockerfile }
+    image: askncu/gateway:local
+    ports:
+      - "${GATEWAY_BIND:-127.0.0.1}:${GATEWAY_PORT:-8000}:8000"
+    environment:
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      ADMIN_SESSION_HOURS: ${ADMIN_SESSION_HOURS:-8}
+      GATEWAY_CHAT_URL: http://chat:8001
+      GATEWAY_DOCUMENTS_URL: http://documents:8004
+      GATEWAY_FEEDBACK_URL: http://feedback:8005
+      GATEWAY_SEARCH_URL: http://search:8003
+      GATEWAY_LLM_URL: http://llm:8002
+      GATEWAY_OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      GATEWAY_LOG_JSON: "true"
+    # The gateway waits for the services it proxies to, but NOT for search or llm: its
+    # combined /health reports them as "down" until they are up, and the chat page loads
+    # without them. Search can take minutes on first start (model download).
+    depends_on:
+      chat: { condition: service_healthy }
+      documents: { condition: service_healthy }
+      feedback: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  chat:
+    <<: *restart
+    build: { context: ., dockerfile: services/chat/Dockerfile }
+    image: askncu/chat:local
+    expose: ["8001"]
+    environment:
+      CHAT_LLM_URL: http://llm:8002
+      CHAT_SEARCH_URL: http://search:8003
+      CHAT_OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      CHAT_LOG_JSON: "true"
+    # llm answers quickly once started, so wait for it. search is only waited for to
+    # have started: its /ready can take minutes (model download), and chat already
+    # answers with the friendly error message while search is not ready.
+    depends_on:
+      llm: { condition: service_healthy }
+      search: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  llm:
+    <<: *restart
+    build: { context: ., dockerfile: services/llm/Dockerfile }
+    image: askncu/llm:local
+    expose: ["8002"]
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-2000}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0.2}
+      LLM_OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      LLM_LOG_JSON: "true"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  search:
+    <<: *restart
+    build: { context: ., dockerfile: services/search/Dockerfile }
+    image: askncu/search:local
+    expose: ["8003"]
+    environment:
+      SEARCH_EMBEDDING_MODEL: ${SEARCH_EMBEDDING_MODEL:-BAAI/bge-m3}
+      SEARCH_OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      SEARCH_LOG_JSON: "true"
+    volumes:
+      - search-data:/app/data
+      - hf-cache:/app/hf-cache
+    # /ready is 200 only after the store is open and the model is loaded: the first start
+    # downloads about 2 GB (bge-m3), hence the long start_period. Nothing waits for this
+    # check with service_healthy (see depends_on in chat, documents and gateway).
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/ready', timeout=5)"]
+      interval: 15s
+      timeout: 6s
+      retries: 10
+      start_period: 600s
+
+  documents:
+    <<: *restart
+    build: { context: ., dockerfile: services/documents/Dockerfile }
+    image: askncu/documents:local
+    expose: ["8004"]
+    environment:
+      DOCUMENTS_LLM_URL: http://llm:8002
+      DOCUMENTS_SEARCH_URL: http://search:8003
+      DOCUMENTS_OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      DOCUMENTS_LOG_JSON: "true"
+    volumes:
+      - documents-sources:/app/sources
+      - documents-data:/app/data
+    # A re-index needs search ready, but documents only reports an error for that run and
+    # retries on the next one, so it does not wait for search's /ready.
+    depends_on:
+      llm: { condition: service_healthy }
+      search: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  feedback:
+    <<: *restart
+    build: { context: ., dockerfile: services/feedback/Dockerfile }
+    image: askncu/feedback:local
+    expose: ["8005"]
+    environment:
+      FEEDBACK_OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      FEEDBACK_LOG_JSON: "true"
+    volumes:
+      - feedback-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8005/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ---- observability (loopback only) ----
+  # Jaeger 2.x all-in-one: its default config already listens for OTLP on 0.0.0.0:4318/4317
+  # (checked on 2.5.0). Traces are kept in memory and lost on restart.
+  jaeger:
+    <<: *restart
+    image: jaegertracing/jaeger:2.5.0
+    expose: ["4317", "4318"]
+    ports:
+      - "127.0.0.1:${JAEGER_PORT:-16686}:16686"
+
+  prometheus:
+    <<: *restart
+    image: prom/prometheus:v3.4.0
+    expose: ["9090"]
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    <<: *restart
+    image: grafana/grafana:12.0.0
+    expose: ["3000"]
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      # Loopback-only, so the default password ("admin") is acceptable for a local demo.
+      # ON A SHARED OR CAMPUS MACHINE, SET GRAFANA_ADMIN_PASSWORD in .env: anonymous viewers
+      # are enabled, and anyone who can open this port as a local user could sign in as admin.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus, jaeger]
+
+# No fixed `name:` on volumes: Compose prefixes them with the project name, which is what
+# keeps a second project (the e2e test, askncu-e2e) away from the real data.
+volumes:
+  search-data:
+  hf-cache:
+  documents-sources:
+  documents-data:
+  feedback-data:
+  prometheus-data:

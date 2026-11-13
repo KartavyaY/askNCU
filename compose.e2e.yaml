@@ -1,0 +1,25 @@
+# Override for the end-to-end test only (tests/e2e/test_stack.py). Never use it with the real
+# project. The test runs it as:
+#   docker compose -p askncu-e2e --env-file <test-only env> -f compose.yaml -f compose.e2e.yaml up
+# - llm is replaced by a stub (no provider, no keys);
+# - the test's own env file sets the ports (gateway 127.0.0.1:18000, Jaeger 26686, ...), the
+#   admin secrets and a small embedding model, so the repo .env is never read;
+# - the volumes are the project's own (askncu-e2e_*), removed by `down -v`.
+services:
+  # Own :e2e tags for every built service, so this test never rebuilds or overwrites the
+  # :local images of the real project.
+  gateway:
+    image: askncu/gateway:e2e
+  chat:
+    image: askncu/chat:e2e
+  search:
+    image: askncu/search:e2e
+  documents:
+    image: askncu/documents:e2e
+  feedback:
+    image: askncu/feedback:e2e
+  llm:
+    build: { context: ., dockerfile: tests/e2e/stub_llm/Dockerfile }
+    image: askncu/llm-stub:e2e  # its own tag: never overwrites askncu/llm:local
+    environment: !override
+      LLM_OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318

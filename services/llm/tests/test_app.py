@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from askncu_core.errors import LLMBlockedError, LLMBusyError, LLMConfigError, LLMError
+from askncu_core.http import INTERNAL_HEADER
 from llm_service import llm
 from llm_service.app import create_app
 from llm_service.settings import Settings
@@ -18,6 +19,7 @@ MSGS = {"messages": [{"role": "user", "content": "hi"}]}
 def make_settings(**kw) -> Settings:
     base = dict(
         _env_file=None,
+        allowed_hosts=["testserver", "llm"],
         provider="gemini",
         gemini_api_key=KEY,
         gemini_model="gemini-test",
@@ -53,7 +55,7 @@ def lines(resp) -> list[dict]:
 
 
 def client(**kw) -> TestClient:
-    return TestClient(create_app(make_settings(**kw)))
+    return TestClient(create_app(make_settings(**kw)), headers={INTERNAL_HEADER: "1"})
 
 
 def test_stream_happy_path(providers):
@@ -330,10 +332,70 @@ def test_abandoned_ndjson_stream_closes_the_provider_stream(monkeypatch):
         scope = {
             "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST",
             "path": "/v1/chat/stream", "raw_path": b"/v1/chat/stream", "query_string": b"",
-            "headers": [(b"content-type", b"application/json")], "scheme": "http",
+            "headers": [
+                (b"content-type", b"application/json"), (b"host", b"testserver"),
+                (INTERNAL_HEADER.lower().encode(), b"1"),
+            ], "scheme": "http",
             "server": ("t", 80), "client": ("t", 1),
         }  # fmt: skip
         await asyncio.wait_for(app(scope, receive, send), 60)
 
     asyncio.run(run())
     assert closed == [True]
+
+
+# ------------------------------------------------------------ internal guard
+
+
+def test_changes_without_the_internal_header_are_403_kind_error_and_call_no_provider(providers):
+    called = []
+
+    def spy(messages, settings):
+        called.append(1)
+        yield ("x", None)
+        yield ("", "stop")
+
+    providers["gemini"] = spy
+    raw = TestClient(create_app(make_settings()))  # no header
+    for path, body in (
+        ("/v1/chat/stream", MSGS),
+        ("/v1/transcribe", {"png_b64": "AAAA", "prompt": "p"}),
+    ):
+        r = raw.post(path, json=body)
+        assert r.status_code == 403
+        # callers branch on kind: a missing header is a caller bug, so plain "error"
+        assert r.json() == {"kind": "error", "detail": "Missing internal request header."}
+        r = raw.post(path, json=body, headers={INTERNAL_HEADER: "no"})
+        assert r.status_code == 403
+    assert called == []
+    assert (
+        TestClient(create_app(make_settings()), headers={INTERNAL_HEADER: "1"})
+        .post("/v1/chat/stream", json=MSGS)
+        .status_code
+        == 200
+    )
+    assert called == [1]
+
+
+def test_bad_host_is_400(providers):
+    c = client()
+    r = c.post("/v1/chat/stream", json=MSGS, headers={"host": "evil.example"})
+    assert r.status_code == 400
+    assert c.get("/health", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_read_only_routes_need_no_header():
+    raw = TestClient(create_app(make_settings()))
+    assert raw.get("/health").status_code == 200
+    assert raw.get("/metrics").status_code == 200
+    assert raw.get("/v1/info").status_code == 200
+
+
+def test_default_allowed_hosts_include_the_compose_name(monkeypatch):
+    monkeypatch.delenv("LLM_ALLOWED_HOSTS", raising=False)
+    assert Settings(_env_file=None).allowed_hosts == ["127.0.0.1", "localhost", "llm"]
+
+
+def test_allowed_hosts_come_from_the_env_as_json(monkeypatch):
+    monkeypatch.setenv("LLM_ALLOWED_HOSTS", '["llm.internal"]')
+    assert Settings(_env_file=None).allowed_hosts == ["llm.internal"]

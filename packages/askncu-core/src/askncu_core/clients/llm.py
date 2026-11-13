@@ -8,7 +8,9 @@ from typing import Any, Protocol
 import httpx
 
 from askncu_core.errors import LLMBlockedError, LLMBusyError, LLMError, ServiceError
-from askncu_core.http import kind_from_exception, kind_from_response, make_client
+from askncu_core.http import INTERNAL_HEADER, kind_from_exception, kind_from_response, make_client
+
+_HEADERS = {INTERNAL_HEADER: "1"}
 
 Messages = list[dict[str, str]]
 
@@ -45,7 +47,10 @@ class RemoteLLMStream:
     def __iter__(self) -> Iterator[str]:
         try:
             with self._client.stream(
-                "POST", "/v1/chat/stream", json={"messages": self._messages}
+                "POST",
+                "/v1/chat/stream",
+                json={"messages": self._messages},
+                headers=_HEADERS,
             ) as resp:
                 kind = kind_from_response(resp)
                 if kind is not None:
@@ -107,7 +112,7 @@ class LLMClient:
         counts as busy, so the page is retried next run and never cached as unreadable."""
         payload = {"png_b64": base64.b64encode(png).decode("ascii"), "prompt": prompt}
         try:
-            resp = self._client.post("/v1/transcribe", json=payload)
+            resp = self._client.post("/v1/transcribe", json=payload, headers=_HEADERS)
         except httpx.HTTPError as exc:
             raise LLMBusyError(f"llm service unreachable: {type(exc).__name__}") from exc
         kind = kind_from_response(resp)

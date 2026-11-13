@@ -18,6 +18,7 @@ from .test_ocr import TABLE, image_pdf
 def llm_client(monkeypatch, providers=None, **kw) -> LLMClient:
     settings = LLMSettings(
         _env_file=None,
+        allowed_hosts=["testserver"],
         gemini_api_key="k",
         gemini_model="gem-model",
         groq_api_key="k2",

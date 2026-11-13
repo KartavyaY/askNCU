@@ -37,7 +37,11 @@ def store(settings, embedder, monkeypatch):
     from search_service.store import VectorStore
 
     search_settings = SearchSettings(
-        _env_file=None, data_dir=settings.data_dir, min_score=0.2, warmup=False
+        _env_file=None,
+        data_dir=settings.data_dir,
+        min_score=0.2,
+        warmup=False,
+        allowed_hosts=["testserver"],
     )
     backend = VectorStore(search_settings.chroma_dir, search_settings.embedding_model)
     app = create_app(search_settings, store=backend, embedder=embedder)

@@ -80,3 +80,30 @@ def test_extra_headers_are_sent_per_call():
     c.recent(headers={"X-Forwarded-For": "10.1.2.4"})
     c.save(ITEM)
     assert seen == ["10.1.2.3", "10.1.2.4", None]
+
+
+def test_every_request_sends_the_internal_header_and_it_wins():
+    from askncu_core.http import INTERNAL_HEADER
+
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers)
+        return httpx.Response(200, json={"id": 1, "feedback": []})
+
+    c = _client(handler)
+    c.save(ITEM, headers={"X-Forwarded-For": "10.1.2.3", INTERNAL_HEADER: "0"})
+    c.recent()
+    assert [h[INTERNAL_HEADER] for h in seen] == ["1", "1"]
+    assert seen[0]["x-forwarded-for"] == "10.1.2.3"
+
+
+def test_lower_case_caller_internal_header_is_replaced_not_duplicated():
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get_list("x-askncu-internal"))
+        return httpx.Response(200, json={"id": 1})
+
+    _client(handler).save(ITEM, headers={"x-askncu-internal": "0"})
+    assert seen == [["1"]]

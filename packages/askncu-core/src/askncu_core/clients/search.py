@@ -7,7 +7,11 @@ from urllib.parse import quote
 import httpx
 
 from askncu_core.errors import ServiceError
-from askncu_core.http import kind_from_exception, kind_from_response
+from askncu_core.http import (
+    kind_from_exception,
+    kind_from_response,
+    with_internal_header,
+)
 from askncu_core.schemas import Chunk, DocSummary, Retrieval, StoredChunk
 
 _STORED = {f.name for f in dataclasses.fields(StoredChunk)}
@@ -44,6 +48,8 @@ class SearchClient:
     def _request(self, method: str, url: str, *, write: bool = False, **kw: Any) -> Any:
         if write:
             kw["timeout"] = httpx.Timeout(self._write_timeout, connect=5.0)
+        # Our header always wins; the search service refuses changes without it.
+        kw["headers"] = with_internal_header(kw.get("headers"))
         try:
             resp = self._client.request(method, url, **kw)
         except httpx.HTTPError as exc:

@@ -171,3 +171,20 @@ def test_needs_url_or_client():
     with pytest.raises(ValueError):
         LLMClient()
     assert LLMClient("http://127.0.0.1:1") is not None
+
+
+def test_stream_and_transcribe_send_the_internal_header():
+    from askncu_core.http import INTERNAL_HEADER
+
+    seen = []
+
+    def handler(request):
+        seen.append((request.url.path, request.headers.get(INTERNAL_HEADER)))
+        if request.url.path == "/v1/transcribe":
+            return httpx.Response(200, json={"text": "t", "model": "m"})
+        return httpx.Response(200, content=nd({"type": "delta", "text": "Hi"}, DONE))
+
+    c = _client(handler)
+    assert "".join(c.stream_chat([{"role": "user", "content": "q"}])) == "Hi"
+    assert c.transcribe(b"png", "p") == "t"
+    assert seen == [("/v1/chat/stream", "1"), ("/v1/transcribe", "1")]

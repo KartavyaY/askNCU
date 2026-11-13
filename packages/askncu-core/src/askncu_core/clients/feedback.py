@@ -7,7 +7,12 @@ import httpx
 
 from askncu_core.errors import ServiceError
 from askncu_core.feedback import FeedbackIn
-from askncu_core.http import kind_from_exception, kind_from_response, make_client
+from askncu_core.http import (
+    kind_from_exception,
+    kind_from_response,
+    make_client,
+    with_internal_header,
+)
 
 
 class FeedbackClient:
@@ -31,6 +36,7 @@ class FeedbackClient:
         self._client = client
 
     def _request(self, method: str, url: str, **kw: Any) -> Any:
+        kw["headers"] = with_internal_header(kw.get("headers"))
         try:
             resp = self._client.request(method, url, **kw)
         except httpx.HTTPError as exc:

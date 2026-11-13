@@ -7,7 +7,7 @@ from urllib.parse import quote
 import httpx
 
 from askncu_core.errors import ERROR_KINDS, ErrorKind, ServiceError
-from askncu_core.http import INTERNAL_HEADER, make_client
+from askncu_core.http import INTERNAL_HEADER, make_client, with_internal_header
 
 UNAVAILABLE = "The documents service is unavailable. Try again in a moment."
 
@@ -100,7 +100,7 @@ class DocumentsClient:
         headers: Mapping[str, str] | None = None,
     ) -> Any:
         # The internal header always wins over a caller's header of the same name.
-        kw: dict[str, Any] = {"headers": {**(headers or {}), **_HEADERS}}
+        kw: dict[str, Any] = {"headers": with_internal_header(headers)}
         if write:
             kw["timeout"] = self._write_timeout
         try:
@@ -152,7 +152,7 @@ class DocumentsClient:
         If the service refuses early and closes the connection while we are still writing,
         the reply may never arrive: that shows as "unavailable". Only transport errors are
         caught: an error raised by `body` itself (the browser went away) propagates."""
-        send = {**(headers or {}), **_HEADERS}
+        send = with_internal_header(headers)
         if content_length and content_length.isdigit():
             send["content-length"] = content_length
         # A fresh AsyncClient per upload unless one was injected: an AsyncClient is tied to

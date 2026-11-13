@@ -20,6 +20,7 @@ from prometheus_client import CollectorRegistry, Counter, Histogram
 from pydantic import BaseModel, Field
 
 from askncu_core.errors import LLMBlockedError, LLMBusyError, LLMConfigError, LLMError
+from askncu_core.http import add_internal_guard
 from askncu_core.observability import get_metrics_registry, setup_observability
 from askncu_core.streaming import aiter_closing
 from llm_service import llm
@@ -66,6 +67,7 @@ def create_app(settings: Settings) -> FastAPI:
         metrics=settings.metrics_enabled,
         json_logs=settings.log_json,
     )
+    add_internal_guard(app, settings.allowed_hosts)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:

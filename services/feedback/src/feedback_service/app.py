@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, Query
 
 from askncu_core.feedback import FeedbackIn
+from askncu_core.http import add_internal_guard
 from askncu_core.observability import setup_observability
 from feedback_service import store
 from feedback_service.settings import Settings, get_settings
@@ -49,6 +50,7 @@ def create_app(settings: Settings) -> FastAPI:
         metrics=settings.metrics_enabled,
         json_logs=settings.log_json,
     )
+    add_internal_guard(app, settings.allowed_hosts)
     return app
 
 
