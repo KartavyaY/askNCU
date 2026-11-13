@@ -25,12 +25,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from prometheus_client import CollectorRegistry, Counter, Histogram
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from askncu_core.clients.llm import LLMClient
 from askncu_core.clients.search import SearchClient
 from askncu_core.errors import ErrorKind, ServiceError
-from askncu_core.http import INTERNAL_HEADER
+from askncu_core.http import add_internal_guard
 from askncu_core.observability import get_metrics_registry, setup_observability
 from documents_service import clients, library
 from documents_service.indexer import Indexer, IndexerBusy
@@ -76,18 +75,7 @@ def create_app(
         json_logs=settings.log_json,
     )
 
-    @app.middleware("http")
-    async def require_internal_header(request: Request, call_next):
-        """Cross-site guard: a browser can't add this header to a forged form or text/plain
-        POST, so only our own clients can change anything."""
-        if request.method not in ("GET", "HEAD") and request.headers.get(INTERNAL_HEADER) != "1":
-            return JSONResponse(
-                {"kind": "error", "detail": "Missing internal request header."}, status_code=403
-            )
-        return await call_next(request)
-
-    # Added last so it runs first: a bad Host is refused before anything else (400).
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
+    add_internal_guard(app, settings.allowed_hosts)
     registry = get_metrics_registry(app) or CollectorRegistry()
     reindex_seconds = Histogram(
         "reindex_duration_seconds",

@@ -3,6 +3,9 @@
 from collections.abc import Mapping
 
 import httpx
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from askncu_core.errors import ERROR_KINDS, ErrorKind
 
@@ -72,3 +75,22 @@ def kind_from_exception(exc: BaseException) -> ErrorKind:
     if isinstance(exc, httpx.HTTPError):
         return "busy"
     return "error"
+
+
+def add_internal_guard(app: FastAPI, allowed_hosts: list[str]) -> None:
+    """Guard for an internal service that has no auth of its own.
+
+    Cross-site guard: a browser can't add the internal header to a forged form or text/plain
+    POST, so only our own clients can send a state-changing request (403 otherwise). Call
+    it after any other middleware: the host check is added last so it runs first, and a bad
+    Host (DNS rebinding) is refused with 400 before anything else."""
+
+    @app.middleware("http")
+    async def require_internal_header(request: Request, call_next):
+        if request.method not in ("GET", "HEAD") and request.headers.get(INTERNAL_HEADER) != "1":
+            return JSONResponse(
+                {"kind": "error", "detail": "Missing internal request header."}, status_code=403
+            )
+        return await call_next(request)
+
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)

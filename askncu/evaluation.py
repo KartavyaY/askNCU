@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from askncu_core.chat import BUSY_MESSAGE
 from askncu_core.schemas import StoredChunk
 
 TYPES = ("answerable", "not_covered", "off_topic")
@@ -278,7 +279,7 @@ DECLINE_MARKERS = ("only help with ncu", "only answer questions about ncu")
 
 @dataclass
 class AnswerRun:
-    """Result of running `answer()` once, plus whether the LLM was called."""
+    """Result of asking the chat service one question, plus whether the LLM was called."""
 
     done: dict[str, Any] | None = None
     error: str | None = None
@@ -286,31 +287,23 @@ class AnswerRun:
     provider: str | None = None  # which LLM answered (fallback shows up here)
 
 
-def run_answer(
-    case: Case,
-    answer_fn: Callable[..., Iterator[dict[str, Any]]],
-    stream_chat: Callable[[list[dict[str, str]]], Any],
-    busy_message: str,
-) -> AnswerRun:
-    """Run one question through `answer_fn` (askncu.chat.answer.answer), recording
-    whether it reached the LLM. Uses only the public event stream."""
+def run_answer(case: Case, events_fn: Callable[[str], Iterator[dict[str, Any]]]) -> AnswerRun:
+    """Run one question through `events_fn` (the chat service's event stream for a question,
+    e.g. `ChatClient.events`), recording whether it reached the LLM and which provider
+    answered. Uses only the public event stream: `llm_called` and `provider` come from the
+    `done` / `error` events (an error's provider is None if unknown); an event without them
+    (an older chat service, or an error the client made up because the service was
+    unreachable) counts as "LLM not called", no provider."""
     run = AnswerRun()
-
-    streams: list[Any] = []
-
-    def counting_stream_chat(messages: list[dict[str, str]]) -> Any:
-        run.llm_called = True
-        stream = stream_chat(messages)
-        streams.append(stream)
-        return stream
-
-    for event in answer_fn(case.question, stream_chat=counting_stream_chat):
+    for event in events_fn(case.question):
         if event["type"] == "done":
             run.done = event
+            run.llm_called = bool(event.get("llm_called", False))
+            run.provider = event.get("provider")
         elif event["type"] == "error":
-            run.error = BUSY if event["message"] == busy_message else event["message"]
-    if streams:
-        run.provider = getattr(streams[-1], "provider", None)
+            run.error = BUSY if event["message"] == BUSY_MESSAGE else event["message"]
+            run.llm_called = bool(event.get("llm_called", False))
+            run.provider = event.get("provider")
     return run
 
 

@@ -277,7 +277,7 @@ async function ask(question, turnHistory = turns.slice()) {
       body: JSON.stringify({ question, history: historyPayload(turnHistory) }),
       signal: controller.signal,
     });
-    if (response.status === 422) {
+    if (response.status === 422 || response.status === 413) {
       showNotice(bot, `That question is too long or couldn't be read. Please keep it under ${MAX_CHARS} characters.`, question);
       finished = true;
     } else if (!response.ok || !response.body) {

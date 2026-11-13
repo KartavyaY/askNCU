@@ -96,3 +96,32 @@ def test_async_streamed_error_response_keeps_its_kind():
 def test_sync_reader_on_async_stream_is_busy_not_a_crash():
     resp = httpx.Response(503, stream=_AsyncBody(b'{"kind": "blocked"}'))
     assert kind_from_response(resp) == "busy"
+
+
+def test_internal_guard_requires_the_header_on_changes_and_checks_the_host():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from askncu_core.http import INTERNAL_HEADER, add_internal_guard
+
+    app = FastAPI()
+    add_internal_guard(app, ["testserver"])
+
+    @app.get("/g")
+    def read():
+        return {"ok": True}
+
+    @app.post("/p")
+    def change():
+        return {"ok": True}
+
+    client = TestClient(app)
+    assert client.get("/g").status_code == 200  # reads need no header
+    r = client.post("/p")
+    assert r.status_code == 403
+    assert r.json() == {"kind": "error", "detail": "Missing internal request header."}
+    assert client.post("/p", headers={INTERNAL_HEADER: "1"}).status_code == 200
+    assert client.post("/p", headers={INTERNAL_HEADER: "yes"}).status_code == 403
+    evil = TestClient(app, base_url="http://evil.example")
+    assert evil.get("/g").status_code == 400  # host check runs first
+    assert evil.post("/p").status_code == 400

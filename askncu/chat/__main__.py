@@ -1,9 +1,13 @@
-"""CLI for quick testing: `uv run python -m askncu.chat "your question"`."""
+"""CLI for quick testing: `uv run python -m askncu.chat "your question"`.
+
+Needs the chat service (and so the search and llm services) running; see CHAT_URL."""
 
 import logging
 import sys
 
-from askncu.chat.answer import answer
+from askncu import clients
+from askncu.config import get_settings
+from askncu_core.chat import ERROR_MESSAGE
 
 
 def main() -> None:
@@ -13,11 +17,14 @@ def main() -> None:
         print('usage: python -m askncu.chat "your question"')
         raise SystemExit(2)
 
-    for event in answer(question):
+    chat_url = get_settings().chat_url
+    for event in clients.get_chat_client().events(question):
         if event["type"] == "delta":
             print(event["text"], end="", flush=True)
         elif event["type"] == "error":
             print(f"\n[error] {event['message']}")
+            if event["message"] == ERROR_MESSAGE:
+                print(f"(is the chat service running at {chat_url}? see CHAT_URL in .env)")
         elif event["type"] == "done":
             print("\n")
             if event["sources"]:

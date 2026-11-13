@@ -5,16 +5,16 @@ description = "RAG chatbot for NCU FAQs and SOPs (classroom project)"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [
-    "fastapi>=0.115",
-    "uvicorn[standard]>=0.32",
     "pydantic-settings>=2.6",
     "askncu-core",
 ]
 
 [tool.uv.sources]
 askncu-core = { workspace = true }
+askncu-chat-service = { workspace = true }
 askncu-documents-service = { workspace = true }
 askncu-feedback-service = { workspace = true }
+askncu-gateway-service = { workspace = true }
 askncu-llm-service = { workspace = true }
 askncu-search-service = { workspace = true }
 
@@ -32,8 +32,10 @@ dev = [
     "httpx2>=2.16.0",
     "pytest>=8.3",
     "ruff>=0.8",
+    "askncu-chat-service",
     "askncu-documents-service",
     "askncu-feedback-service",
+    "askncu-gateway-service",
     "askncu-llm-service",
     "askncu-search-service",
 ]
@@ -46,7 +48,7 @@ build-backend = "hatchling.build"
 packages = ["askncu"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "services/documents/tests", "services/feedback/tests", "services/llm/tests", "services/search/tests"]
+testpaths = ["tests", "services/chat/tests", "services/documents/tests", "services/feedback/tests", "services/gateway/tests", "services/llm/tests", "services/search/tests"]
 addopts = "--import-mode=importlib"
 filterwarnings = [
     # SearchClient passes a per-request timeout; a TestClient (tests only) objects to that.
@@ -56,7 +58,7 @@ filterwarnings = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = [".", "packages/askncu-core/src", "services/documents/src", "services/feedback/src", "services/llm/src", "services/search/src"]
+src = [".", "packages/askncu-core/src", "services/chat/src", "services/documents/src", "services/feedback/src", "services/gateway/src", "services/llm/src", "services/search/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

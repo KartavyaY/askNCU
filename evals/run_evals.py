@@ -6,7 +6,8 @@
 Results go to evals/results/<name>.json, stamped with the git commit and settings
 so before/after numbers can be compared. `answers` saves after every question and
 resumes a run with the same --name, re-trying only questions that were skipped
-(LLM busy) or errored.
+(LLM busy) or errored. `answers` asks the running chat service (CHAT_URL), which in turn needs
+the search and llm services.
 """
 
 import argparse
@@ -22,7 +23,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from askncu import clients  # noqa: E402
-from askncu.chat.answer import BUSY_MESSAGE, answer  # noqa: E402
 from askncu.config import get_settings  # noqa: E402
 from askncu.evaluation import (  # noqa: E402
     grade_answer,
@@ -85,6 +85,8 @@ def meta(info: dict | None = None) -> dict:
                     "status",
                     "--porcelain",
                     "askncu",
+                    "services",
+                    "packages",
                     "evals/golden.jsonl",
                     "evals/run_evals.py",
                 ],
@@ -199,7 +201,7 @@ def cmd_answers(args: argparse.Namespace) -> None:
     if changed:
         print(f"warning: resuming {args.name} with different settings: {changed}")
     for i, case in enumerate(todo, start=1):
-        result = run_answer(case, answer, clients.get_llm_client().stream_chat, BUSY_MESSAGE)
+        result = run_answer(case, clients.get_chat_client().events)
         row = grade_answer(case, result)
         data["rows"] = [r for r in data["rows"] if r["id"] != case.id] + [row]
         print(f"[{i}/{len(todo)}] {case.id}: {row['status']} {row.get('reason', '')}".rstrip())

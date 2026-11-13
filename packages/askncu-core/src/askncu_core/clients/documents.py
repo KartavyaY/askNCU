@@ -1,6 +1,6 @@
 """Client for the documents service: list, upload, delete and re-index."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from typing import Any
 from urllib.parse import quote
 
@@ -91,8 +91,16 @@ class DocumentsClient:
         self._timeout = httpx.Timeout(read_timeout, connect=connect_timeout)
         self._write_timeout = httpx.Timeout(write_timeout, connect=connect_timeout)
 
-    def _request(self, method: str, url: str, *, write: bool = False) -> Any:
-        kw: dict[str, Any] = {"headers": _HEADERS}
+    def _request(
+        self,
+        method: str,
+        url: str,
+        *,
+        write: bool = False,
+        headers: Mapping[str, str] | None = None,
+    ) -> Any:
+        # The internal header always wins over a caller's header of the same name.
+        kw: dict[str, Any] = {"headers": {**(headers or {}), **_HEADERS}}
         if write:
             kw["timeout"] = self._write_timeout
         try:
@@ -113,22 +121,29 @@ class DocumentsClient:
             raise _unavailable("bad reply")
         return body
 
-    def documents(self) -> dict[str, Any]:
-        """`{documents, indexer, max_upload_mb, allowed}`, as the service sent it."""
-        return self._request("GET", "/v1/documents")
+    def documents(self, headers: Mapping[str, str] | None = None) -> dict[str, Any]:
+        """`{documents, indexer, max_upload_mb, allowed}`, as the service sent it.
+        Every method takes optional extra request `headers` (a proxy's `X-Forwarded-For`)."""
+        return self._request("GET", "/v1/documents", headers=headers)
 
-    def delete(self, doc_id: str) -> dict[str, Any]:
-        return self._request("DELETE", f"/v1/documents/{_path_segment(doc_id)}", write=True)
+    def delete(self, doc_id: str, headers: Mapping[str, str] | None = None) -> dict[str, Any]:
+        return self._request(
+            "DELETE", f"/v1/documents/{_path_segment(doc_id)}", write=True, headers=headers
+        )
 
-    def reindex(self) -> dict[str, Any]:
+    def reindex(self, headers: Mapping[str, str] | None = None) -> dict[str, Any]:
         """Start a re-index, or queue one if a run is going: `{started, queued, indexer}`."""
-        return self._request("POST", "/v1/reindex")
+        return self._request("POST", "/v1/reindex", headers=headers)
 
-    def reindex_status(self) -> dict[str, Any]:
-        return self._request("GET", "/v1/reindex")
+    def reindex_status(self, headers: Mapping[str, str] | None = None) -> dict[str, Any]:
+        return self._request("GET", "/v1/reindex", headers=headers)
 
     async def upload(
-        self, filename: str, body: AsyncIterator[bytes], content_length: str | None = None
+        self,
+        filename: str,
+        body: AsyncIterator[bytes],
+        content_length: str | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
         """Stream `body` to the service without buffering it. `content_length` (the
         browser's declared length) is forwarded when it is all digits, so the service can
@@ -137,9 +152,9 @@ class DocumentsClient:
         If the service refuses early and closes the connection while we are still writing,
         the reply may never arrive: that shows as "unavailable". Only transport errors are
         caught: an error raised by `body` itself (the browser went away) propagates."""
-        headers = dict(_HEADERS)
+        send = {**(headers or {}), **_HEADERS}
         if content_length and content_length.isdigit():
-            headers["content-length"] = content_length
+            send["content-length"] = content_length
         # A fresh AsyncClient per upload unless one was injected: an AsyncClient is tied to
         # the event loop it first ran on, and uploads are rare enough not to need pooling.
         own = self._async_client is None
@@ -150,7 +165,7 @@ class DocumentsClient:
         )
         try:
             resp = await client.post(
-                "/v1/documents", params={"filename": filename}, content=body, headers=headers
+                "/v1/documents", params={"filename": filename}, content=body, headers=send
             )
         except httpx.HTTPError as exc:
             raise _unavailable(type(exc).__name__) from exc

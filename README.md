@@ -13,7 +13,7 @@ cp .env.example .env   # then fill in GEMINI_API_KEY/GEMINI_MODEL (and optionall
 ## Run
 
 ```bash
-uv run uvicorn askncu.api.main:app --reload
+uv run uvicorn gateway_service.app:app --reload --no-proxy-headers
 ```
 
 ## Test

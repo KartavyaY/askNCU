@@ -315,3 +315,26 @@ def test_read_and_write_timeouts_are_separate():
     assert seen == {"GET": 11, "POST": 11}
     mock.delete("x")
     assert seen["DELETE"] == 222
+
+
+def test_extra_headers_are_sent_on_every_call_and_the_internal_header_wins():
+    from askncu_core.http import INTERNAL_HEADER
+
+    seen = []
+
+    def handler(request):
+        seen.append((request.headers.get("x-forwarded-for"), request.headers.get(INTERNAL_HEADER)))
+        return httpx.Response(200, json={})
+
+    async def ahandler(request):
+        await request.aread()
+        return handler(request)
+
+    c = _client(handler, ahandler)
+    h = {"X-Forwarded-For": "10.1.2.3", INTERNAL_HEADER: "0"}
+    c.documents(headers=h)
+    c.reindex(headers=h)
+    c.reindex_status(headers=h)
+    c.delete("x", headers=h)
+    asyncio.run(c.upload("a.pdf", _chunks(b"%PDF-"), "5", headers=h))
+    assert seen == [("10.1.2.3", "1")] * 5

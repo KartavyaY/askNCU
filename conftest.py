@@ -3,7 +3,9 @@
 Apps build themselves (and read settings) when their module is first imported, so the
 values are set at import time, before any test module is collected, for every test dir.
 Environment variables beat .env in settings. FEEDBACK_METRICS_ENABLED is left unset: the
-feedback, llm and documents services default to metrics on.
+feedback, llm, documents and chat services default to metrics on; the gateway has no
+metrics setting. Admin secrets are never read from the real .env in the gateway tests (see
+services/gateway/tests/conftest.py).
 """
 
 import os
@@ -21,8 +23,15 @@ _SAFE_OBSERVABILITY_ENV = {
     "SEARCH_OTEL_EXPORTER_OTLP_ENDPOINT": "",
     "SEARCH_LOG_JSON": "false",
     "SEARCH_WARMUP": "false",
+    "CHAT_OTEL_EXPORTER_OTLP_ENDPOINT": "",
+    "CHAT_LOG_JSON": "false",
     "DOCUMENTS_OTEL_EXPORTER_OTLP_ENDPOINT": "",
     "DOCUMENTS_LOG_JSON": "false",
+    "GATEWAY_OTEL_EXPORTER_OTLP_ENDPOINT": "",
+    "GATEWAY_LOG_JSON": "false",
+    # Empty, not unset: environment beats .env, so the real admin secrets are never read.
+    "ADMIN_PASSWORD_HASH": "",
+    "SESSION_SECRET": "",
 }
 os.environ.update(_SAFE_OBSERVABILITY_ENV)
 

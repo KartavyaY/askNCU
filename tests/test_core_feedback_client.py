@@ -66,3 +66,17 @@ def test_needs_url_or_client():
     with pytest.raises(ValueError):
         FeedbackClient()
     assert FeedbackClient("http://127.0.0.1:1") is not None
+
+
+def test_extra_headers_are_sent_per_call():
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get("x-forwarded-for"))
+        return httpx.Response(200, json={"id": 1, "feedback": []})
+
+    c = _client(handler)
+    c.save(ITEM, headers={"X-Forwarded-For": "10.1.2.3"})
+    c.recent(headers={"X-Forwarded-For": "10.1.2.4"})
+    c.save(ITEM)
+    assert seen == ["10.1.2.3", "10.1.2.4", None]

@@ -15,9 +15,11 @@ resolution-markers = [
 [manifest]
 members = [
     "askncu",
+    "askncu-chat-service",
     "askncu-core",
     "askncu-documents-service",
     "askncu-feedback-service",
+    "askncu-gateway-service",
     "askncu-llm-service",
     "askncu-search-service",
 ]
@@ -180,15 +182,15 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "askncu-core" },
-    { name = "fastapi" },
     { name = "pydantic-settings" },
-    { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "askncu-chat-service" },
     { name = "askncu-documents-service" },
     { name = "askncu-feedback-service" },
+    { name = "askncu-gateway-service" },
     { name = "askncu-llm-service" },
     { name = "askncu-search-service" },
     { name = "httpx" },
@@ -200,21 +202,40 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "askncu-core", editable = "packages/askncu-core" },
-    { name = "fastapi", specifier = ">=0.115" },
     { name = "pydantic-settings", specifier = ">=2.6" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "askncu-chat-service", editable = "services/chat" },
     { name = "askncu-documents-service", editable = "services/documents" },
     { name = "askncu-feedback-service", editable = "services/feedback" },
+    { name = "askncu-gateway-service", editable = "services/gateway" },
     { name = "askncu-llm-service", editable = "services/llm" },
     { name = "askncu-search-service", editable = "services/search" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "httpx2", specifier = ">=2.16.0" },
     { name = "pytest", specifier = ">=8.3" },
     { name = "ruff", specifier = ">=0.8" },
+]
+
+[[package]]
+name = "askncu-chat-service"
+version = "0.1.0"
+source = { editable = "services/chat" }
+dependencies = [
+    { name = "askncu-core" },
+    { name = "fastapi" },
+    { name = "pydantic-settings" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "askncu-core", editable = "packages/askncu-core" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "pydantic-settings", specifier = ">=2.6" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
 ]
 
 [[package]]
@@ -275,6 +296,25 @@ requires-dist = [
 name = "askncu-feedback-service"
 version = "0.1.0"
 source = { editable = "services/feedback" }
+dependencies = [
+    { name = "askncu-core" },
+    { name = "fastapi" },
+    { name = "pydantic-settings" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "askncu-core", editable = "packages/askncu-core" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "pydantic-settings", specifier = ">=2.6" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
+]
+
+[[package]]
+name = "askncu-gateway-service"
+version = "0.1.0"
+source = { editable = "services/gateway" }
 dependencies = [
     { name = "askncu-core" },
     { name = "fastapi" },

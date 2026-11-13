@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 
-from askncu.chat.answer import BUSY_MESSAGE, answer
 from askncu.evaluation import (
     AnswerRun,
     Case,
@@ -22,8 +21,10 @@ from askncu.evaluation import (
     summarise_retrieval,
     threshold_sweep,
 )
+from askncu_core.chat import BUSY_MESSAGE
 from askncu_core.errors import LLMBusyError
 from askncu_core.schemas import StoredChunk
+from chat_service.answer import answer
 
 GOLDEN = Path(__file__).resolve().parent.parent / "evals" / "golden.jsonl"
 
@@ -374,23 +375,50 @@ class FakeStream:
         yield from self._parts
 
 
-def test_run_answer_records_llm_call_and_gate(monkeypatch):
+def test_run_answer_records_llm_call_and_gate():
     c = case(must_include=["3,27,500"])
     retrieved = [chunk("FAQ.pdf", 4, 0.7, "BTech CSE 3,27,500")]
 
-    def answer_fn(question, stream_chat):
-        return answer(question, retriever=lambda q: retrieved, stream_chat=stream_chat)
+    def events_fn(question):
+        return answer(
+            question,
+            retriever=lambda q: retrieved,
+            stream_chat=lambda m: FakeStream(["Fee 3,27,500 [1]."]),
+        )
 
-    run = run_answer(c, answer_fn, lambda m: FakeStream(["Fee 3,27,500 [1]."]), BUSY_MESSAGE)
+    run = run_answer(c, events_fn)
     assert run.llm_called is True
     assert run.provider == "fake"
     assert grade_answer(c, run)["status"] == "pass"
 
-    def gated(question, stream_chat):
-        return answer(question, retriever=lambda q: [], stream_chat=stream_chat)
+    def gated(question):
+        return answer(
+            question, retriever=lambda q: [], stream_chat=lambda m: pytest.fail("no LLM call")
+        )
 
-    run = run_answer(c, gated, lambda m: pytest.fail("LLM must not be called"), BUSY_MESSAGE)
-    assert run.llm_called is False and run.done["no_match"] is True
+    run = run_answer(c, gated)
+    assert run.llm_called is False and run.provider is None and run.done["no_match"] is True
+
+
+def test_run_answer_keeps_the_provider_of_an_error_and_old_events_work():
+    c = case()
+
+    class Dying(FakeStream):
+        def __iter__(self):
+            raise LLMBusyError("429")
+            yield  # pragma: no cover
+
+    run = run_answer(
+        c,
+        lambda q: answer(
+            q, retriever=lambda q: [chunk("F.pdf", 1, 0.7, "x")], stream_chat=lambda m: Dying([])
+        ),
+    )
+    assert run.error is not None and run.provider == "fake"
+    assert grade_answer(c, run)["provider"] == "fake"
+    # an error event from an older chat service has no provider
+    old = run_answer(c, lambda q: iter([{"type": "error", "message": "x", "llm_called": True}]))
+    assert old.provider is None
 
 
 def test_run_answer_maps_busy():
@@ -399,14 +427,40 @@ def test_run_answer_maps_busy():
     def busy_stream(messages):
         raise LLMBusyError("429")
 
-    def answer_fn(question, stream_chat):
+    def events_fn(question):
         return answer(
-            question, retriever=lambda q: [chunk("FAQ.pdf", 4, 0.7)], stream_chat=stream_chat
+            question, retriever=lambda q: [chunk("FAQ.pdf", 4, 0.7)], stream_chat=busy_stream
         )
 
-    run = run_answer(c, answer_fn, busy_stream, BUSY_MESSAGE)
-    assert run.error == "busy"
+    run = run_answer(c, events_fn)
+    assert run.error == "busy" and run.llm_called is True  # the quota was spent: pace the run
     assert grade_answer(c, run)["status"] == "skipped"
+
+
+def test_run_answer_without_the_new_fields_reads_as_llm_not_called():
+    """An old chat service, or an error the client made up when the service was down."""
+    old_done = done()
+    run = run_answer(case(), lambda q: iter([old_done]))
+    assert run.llm_called is False and run.provider is None and run.done is old_done
+    down = run_answer(case(), lambda q: iter([{"type": "error", "message": "Something"}]))
+    assert down.error == "Something" and down.llm_called is False
+
+
+def test_run_answer_error_event_carries_llm_called():
+    events = [{"type": "error", "message": BUSY_MESSAGE, "llm_called": True}]
+    run = run_answer(case(), lambda q: iter(events))
+    assert run.error == "busy" and run.llm_called is True
+
+
+def test_regrade_accepts_an_old_saved_row_without_provider():
+    row = {
+        "id": "x", "type": "answerable", "status": "pass", "llm_called": True,
+        "answer": "Fee is 3,27,500 [1].", "verified": True, "truncated": False,
+        "no_match": False, "cited": [{"source": "FAQ.pdf", "page": 4, "title": ""}],
+    }  # fmt: skip
+    run = run_from_row(row)
+    assert run.provider is None and run.llm_called is True
+    assert grade_answer(case(), run)["status"] == "pass"
 
 
 # --- resume / regrade bookkeeping --------------------------------------------
@@ -460,7 +514,7 @@ def _load_cli():
 
 
 def test_cli_answers_resume_and_regrade(tmp_path, monkeypatch):
-    """End to end through run_evals.py with a fake answer() and no LLM."""
+    """End to end through run_evals.py with a fake chat client and no LLM."""
     cli = _load_cli()
     golden = tmp_path / "golden.jsonl"
     rows = [
@@ -484,17 +538,18 @@ def test_cli_answers_resume_and_regrade(tmp_path, monkeypatch):
     calls = []
     busy = {"a": True}
 
-    def fake_answer(question, stream_chat):
+    def fake_events(question):
         calls.append(question)
         if question == "fee?" and busy["a"]:
-            yield {"type": "error", "message": BUSY_MESSAGE}
+            yield {"type": "error", "message": BUSY_MESSAGE, "llm_called": True}
             return
         if question == "fee?":
             yield done(answer="Fee 3,27,500 [1].")
         else:
             yield done(answer="Sorry.", sources=(), no_match=True)
 
-    monkeypatch.setattr(cli, "answer", fake_answer)
+    fake_chat = type("FakeChat", (), {"events": staticmethod(fake_events)})()
+    monkeypatch.setattr(cli.clients, "get_chat_client", lambda settings=None: fake_chat)
     args = type("A", (), {"name": "run", "only": "", "limit": 0, "pace": 0})()
 
     cli.cmd_answers(args)

@@ -1,5 +1,6 @@
 """Client for the feedback service."""
 
+from collections.abc import Mapping
 from typing import Any, Literal
 
 import httpx
@@ -42,15 +43,28 @@ class FeedbackClient:
         except ValueError as exc:
             raise ServiceError("busy", "feedback service sent a bad reply") from exc
 
-    def save(self, item: FeedbackIn) -> int:
-        body = self._request("POST", "/feedback", json=item.model_dump(mode="json"))
+    def save(self, item: FeedbackIn, headers: Mapping[str, str] | None = None) -> int:
+        """`headers`: optional extra request headers (a proxy's `X-Forwarded-For`)."""
+        body = self._request(
+            "POST", "/feedback", json=item.model_dump(mode="json"), headers=dict(headers or {})
+        )
         try:
             return int(body["id"])
         except (KeyError, TypeError, ValueError) as exc:
             raise ServiceError("busy", "feedback service sent a bad reply") from exc
 
-    def recent(self, rating: Literal["up", "down", "all"] = "down", limit: int = 50) -> list[dict]:
-        body = self._request("GET", "/feedback", params={"rating": rating, "limit": limit})
+    def recent(
+        self,
+        rating: Literal["up", "down", "all"] = "down",
+        limit: int = 50,
+        headers: Mapping[str, str] | None = None,
+    ) -> list[dict]:
+        body = self._request(
+            "GET",
+            "/feedback",
+            params={"rating": rating, "limit": limit},
+            headers=dict(headers or {}),
+        )
         try:
             return list(body["feedback"])
         except (KeyError, TypeError) as exc:
