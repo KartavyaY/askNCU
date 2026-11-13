@@ -171,6 +171,21 @@ def test_chat_answers_with_a_verified_source(gateway, indexed):
     assert any(e["type"] == "delta" for e in events)
 
 
+def test_a_source_chip_downloads_the_uploaded_file(gateway, indexed):
+    done = ask(gateway, "When does the library close on weekdays?")[-1]
+    source = done["sources"][0]
+    assert source["doc_id"] == indexed["doc_id"], done
+    r = gateway.get(f"/sources/{source['doc_id']}")  # what the chip's href points at
+    assert r.status_code == 200, r.text
+    disposition = r.headers["content-disposition"]
+    assert disposition.startswith("attachment;"), disposition
+    assert 'filename="campus-faq.csv"' in disposition, disposition  # the upload's title
+    assert r.headers["content-type"].startswith("text/csv")
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.content == CSV.encode()
+    assert gateway.get("/sources/000000000000").status_code == 404
+
+
 def test_off_topic_is_gated_without_the_llm(gateway, indexed):
     done = ask(gateway, "What is the best way to bake a sourdough pizza in Naples?")[-1]
     assert done["type"] == "done"

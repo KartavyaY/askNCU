@@ -1,9 +1,11 @@
 """Client for the documents service: list, upload, delete and re-index."""
 
 from collections.abc import AsyncIterator, Mapping
+from contextlib import AsyncExitStack
 from typing import Any
 from urllib.parse import quote
 
+import anyio
 import httpx
 
 from askncu_core.errors import ERROR_KINDS, ErrorKind, ServiceError
@@ -44,6 +46,51 @@ def _error_for(resp: httpx.Response) -> DocumentsError:
 
 
 _HEADERS = {INTERNAL_HEADER: "1"}
+
+
+class FileReply:
+    """An open 2xx reply carrying a document's bytes. Iterate `chunks()`: the upstream
+    response is closed when iteration ends, fails or is cancelled; call `aclose()` if you
+    never iterate. `headers` are the service's response headers (case-insensitive)."""
+
+    def __init__(self, response: httpx.Response, stack: AsyncExitStack):
+        self.status = response.status_code
+        self.headers = response.headers
+        self._response = response
+        self._stack = stack
+
+    async def chunks(self) -> AsyncIterator[bytes]:
+        try:
+            async for chunk in self._response.aiter_bytes():
+                yield chunk
+        except httpx.HTTPError as exc:  # dropped connection or timeout mid-stream
+            raise _unavailable(type(exc).__name__) from exc
+        finally:
+            await self.aclose()
+
+    async def aclose(self) -> None:
+        """Safe to call twice; shielded so it still runs while the task is cancelled."""
+        await _close(self._stack)
+
+
+async def _close(stack: AsyncExitStack) -> None:
+    """Close the upstream even while the task is being cancelled."""
+    with anyio.CancelScope(shield=True):
+        await stack.aclose()
+
+
+MAX_ERROR_BODY = 64 * 1024  # a service's error is a few hundred bytes; more is not ours
+
+
+async def _error_from_stream(resp: httpx.Response) -> DocumentsError:
+    """Read at most MAX_ERROR_BODY of a streamed error body; a longer one is not the
+    service's `{kind, detail}` and counts as unavailable."""
+    body = bytearray()
+    async for part in resp.aiter_bytes():
+        body += part
+        if len(body) > MAX_ERROR_BODY:
+            return _unavailable(f"documents service replied {resp.status_code} (oversized body)")
+    return _error_for(httpx.Response(resp.status_code, content=bytes(body)))
 
 
 def _path_segment(value: str) -> str:
@@ -173,3 +220,37 @@ class DocumentsClient:
             if own:
                 await client.aclose()
         return self._json(resp)
+
+    async def download(self, doc_id: str, headers: Mapping[str, str] | None = None) -> FileReply:
+        """Open `GET /v1/documents/{doc_id}/file` and return the streamed reply (nothing is
+        buffered). A non-2xx reply raises `DocumentsError` with the service's own status and
+        admin-safe `detail` (404 "no longer available"); a connection failure or timeout
+        raises the 503 "unavailable" error. The AsyncClient is built per call unless one was
+        injected (it is tied to the event loop it first runs on)."""
+        send = with_internal_header(headers)
+        stack = AsyncExitStack()
+        try:
+            if self._async_client is not None:
+                client = self._async_client
+            else:
+                client = await stack.enter_async_context(
+                    httpx.AsyncClient(
+                        base_url=self._base_url or "",
+                        timeout=self._timeout,
+                        transport=self._async_transport,
+                    )
+                )
+            resp = await stack.enter_async_context(
+                client.stream("GET", f"/v1/documents/{_path_segment(doc_id)}/file", headers=send)
+            )
+            if not resp.is_success:
+                error = await _error_from_stream(resp)
+                await _close(stack)
+                raise error
+            return FileReply(resp, stack)
+        except httpx.HTTPError as exc:
+            await _close(stack)
+            raise _unavailable(type(exc).__name__) from exc
+        except BaseException:
+            await _close(stack)
+            raise

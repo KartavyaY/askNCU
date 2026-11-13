@@ -39,6 +39,7 @@ class StoredChunk:
     source_type: str
     page: int | None
     score: float  # cosine similarity, higher is more relevant
+    doc_id: str = ""  # the document the chunk belongs to ("" if unknown, e.g. old result files)
 
 
 @dataclass

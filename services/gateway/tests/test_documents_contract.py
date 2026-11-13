@@ -1,7 +1,6 @@
 """Gateway admin routes -> real DocumentsClient -> real documents service app (in process,
 tmp sources and data, in-process search app behind the `store` fixture)."""
 
-import asyncio
 from contextlib import contextmanager
 
 import httpx
@@ -56,10 +55,13 @@ def stack(store, tmp_path):
     ds.sources_dir.mkdir(parents=True)
     indexer = FakeIndexer()
     docs_app = create_documents_app(ds, indexer=indexer, search=store)
-    async_client = httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=docs_app), base_url="http://documents"
+    # A transport, not a shared AsyncClient: the TestClient runs each request on its own
+    # event loop, and an AsyncClient is tied to the loop it first ran on.
+    client = DocumentsClient(
+        "http://documents",
+        client=TestClient(docs_app),
+        async_transport=httpx.ASGITransport(app=docs_app),
     )
-    client = DocumentsClient(client=TestClient(docs_app), async_client=async_client)
     app = build_app(
         make_settings(admin_password_hash=auth.hash_password(PASSWORD), session_secret="k" * 40)
     )
@@ -69,10 +71,7 @@ def stack(store, tmp_path):
         "/admin/api/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
     )
     assert login.status_code == 200
-    try:
-        yield web, ds, indexer, store, docs_app
-    finally:
-        asyncio.run(async_client.aclose())
+    yield web, ds, indexer, store, docs_app
 
 
 def upload(web, name, body, **kw):

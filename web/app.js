@@ -173,9 +173,23 @@ function renderDone(bot, question, done) {
   } else if (sources.length) {
     const list = el("ul", { class: "sources", "aria-label": "Sources" });
     for (const s of sources) {
-      list.append(el("li", { class: "source", id: `${bot.id}-src-${s.n}`, title: s.label, tabindex: "-1" },
+      const id = `${bot.id}-src-${s.n}`;
+      const link = sourceLink(s);
+      if (!link) { // no doc_id (older history): plain text, as before
+        list.append(el("li", { class: "source", id, title: s.label, tabindex: "-1" },
+          el("span", { class: "n", text: `[${s.n}]` }),
+          el("span", { class: "label", text: s.label })));
+        continue;
+      }
+      // The link itself carries the id, so a [n] marker in the answer scrolls to and focuses it.
+      const attrs = { class: "source", id, href: link.href,
+        "aria-label": link.ariaLabel, rel: "noopener" };
+      attrs.target = "_blank"; // a download link opens no new tab in practice; the PDF does
+      if (!link.pdf) attrs.download = "";
+      list.append(el("li", {}, el("a", attrs,
         el("span", { class: "n", text: `[${s.n}]` }),
-        el("span", { class: "label", text: s.label })));
+        el("span", { class: "label", text: s.label }),
+        el("span", { class: "act", "aria-hidden": "true", text: link.pdf ? "↗" : "↓" }))));
     }
     bot.node.append(list);
   }

@@ -157,6 +157,25 @@ async function* sseEvents(body) {
   if (last) yield last;
 }
 
+/* ---------- source chips ---------- */
+// How a source from `done.sources` opens its document. Returns null when it can't (no
+// doc_id: older history, or an id that isn't 12 lowercase hex characters), so the chip
+// stays plain text. A PDF opens in a new tab at the cited page; everything else downloads.
+function sourceLink(s) {
+  if (!s || typeof s.doc_id !== "string" || !/^[0-9a-f]{12}$/.test(s.doc_id)) return null;
+  const pdf = typeof s.source === "string" && /\.pdf$/i.test(s.source);
+  const page = Number.isInteger(s.page) && s.page > 0 ? s.page : null;
+  const label = String(s.label || s.title || "document");
+  // The accessible name starts with the visible text ("[2] FAQ_NCU, p.2"), then says what
+  // the link does (WCAG 2.5.3 label in name).
+  const visible = `[${s.n}] ${label}`;
+  return {
+    href: `/sources/${s.doc_id}` + (pdf && page ? `#page=${page}` : ""),
+    pdf,
+    ariaLabel: `${visible}, ${pdf ? "opens PDF in a new tab" : "downloads"}`,
+  };
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { escapeHtml, inline, renderMarkdown, parseSseBlock, sseEvents };
+  module.exports = { escapeHtml, inline, renderMarkdown, parseSseBlock, sseEvents, sourceLink };
 }

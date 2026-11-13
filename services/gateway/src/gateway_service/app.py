@@ -52,6 +52,17 @@ class NoFramingMiddleware:
         await self.app(scope, receive, send_with_headers)
 
 
+class WebFiles(StaticFiles):
+    """`web/` with `Cache-Control: no-cache`: browsers keep their copy but check its ETag on
+    every load, so a rebuilt app.js or lib.js is picked up at once instead of a stale copy
+    being served from the browser's heuristic cache."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers.setdefault("cache-control", "no-cache")
+        return response
+
+
 def create_app(settings: Settings, *, health_transport: httpx.AsyncBaseTransport | None = None):
     """Build the app. Routes read `settings` from `app.state`. `health_transport` is for
     tests: it replaces the network under the combined /health probe."""
@@ -72,7 +83,7 @@ def create_app(settings: Settings, *, health_transport: httpx.AsyncBaseTransport
     )
 
     # Mounted last so the API and admin routes above win over static files.
-    app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
+    app.mount("/", WebFiles(directory=settings.web_dir, html=True), name="web")
     return app
 
 

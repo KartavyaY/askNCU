@@ -107,6 +107,7 @@ class VectorStore:
                 source=meta["source"],
                 source_type=meta["source_type"],
                 page=meta.get("page"),
+                doc_id=meta.get("doc_id", ""),
                 score=float(sum(a * b for a, b in zip(q, _unit(list(vec)), strict=True))),
             )
             for cid, text, meta, vec in zip(
@@ -139,6 +140,7 @@ class VectorStore:
                     source=meta["source"],
                     source_type=meta["source_type"],
                     page=meta.get("page"),
+                    doc_id=meta.get("doc_id", ""),
                     score=1.0 - dist,
                 )
             )

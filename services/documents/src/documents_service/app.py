@@ -22,7 +22,7 @@ from typing import Annotated, Any
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from prometheus_client import CollectorRegistry, Counter, Histogram
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -32,6 +32,7 @@ from askncu_core.errors import ErrorKind, ServiceError
 from askncu_core.http import add_internal_guard
 from askncu_core.observability import get_metrics_registry, setup_observability
 from documents_service import clients, library
+from documents_service.download import MEDIA_TYPES, NOT_AVAILABLE, file_headers, servable
 from documents_service.indexer import Indexer, IndexerBusy
 from documents_service.models import doc_id_for
 from documents_service.run import IngestReport, default_ocr, ingest
@@ -196,6 +197,30 @@ def create_app(
             "max_upload_mb": settings.max_upload_mb,
             "allowed": sorted(library.FILE_TYPES),
         }
+
+    @app.get("/v1/documents/{doc_id}/file")
+    def document_file(doc_id: str):
+        """The original file, for the chat page's source chips. Only found by scanning the
+        sources folder for this id, so no client text ever becomes a path, and only served
+        if the document is in the search index (a leftover or half-uploaded file isn't).
+        Not found, not indexed, or its file is gone: the same 404."""
+        sources_dir = settings.sources_dir
+        path = library.find_file(sources_dir, doc_id) if sources_dir.is_dir() else None
+        if path is None or not servable(sources_dir, path):
+            raise ApiError(404, NOT_AVAILABLE)
+        try:
+            indexed = bool(get_search().hashes_for_doc(doc_id))
+        except ServiceError as exc:
+            raise _search_unavailable(exc) from exc
+        if not indexed:
+            raise ApiError(404, NOT_AVAILABLE)
+        title = library.title_for(sources_dir, path)
+        # Content-Disposition is built here (not by FileResponse): see download.file_headers.
+        return FileResponse(
+            path,
+            media_type=MEDIA_TYPES[path.suffix.lower()],
+            headers=file_headers(title, path),
+        )
 
     def too_big() -> ApiError:
         return ApiError(413, f"Files can be at most {settings.max_upload_mb:g} MB.")

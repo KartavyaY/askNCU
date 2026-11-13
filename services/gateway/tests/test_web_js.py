@@ -58,3 +58,25 @@ def test_sse_parsing(results):
     assert results["sseCrlf"] == [{"type": "a"}, {"type": "b"}]
     assert results["sseNoTrailing"] == [{"type": "delta", "text": "x"}, {"type": "done"}]
     assert results["sseNull"] == [{"type": "done"}]
+
+
+def test_source_chips_link_to_the_gateway_route(results):
+    assert results["srcPdf"] == {
+        "href": "/sources/0123456789ab#page=2",
+        "pdf": True,
+        "ariaLabel": "[2] FAQ_NCU, p.2, opens PDF in a new tab",
+    }
+    assert results["srcPdfNoPage"]["href"] == "/sources/0123456789ab"
+    assert results["srcCsv"] == {
+        "href": "/sources/0123456789ab",  # no #page for a download
+        "pdf": False,
+        "ariaLabel": "[3] FAQ: Fees, p.3, downloads",
+    }
+    # the name starts with the visible text, so voice control ("click [2] FAQ_NCU") works
+    assert results["srcPdf"]["ariaLabel"].startswith("[2] FAQ_NCU, p.2")
+    assert results["srcPageEvil"]["href"] == "/sources/0123456789ab"  # page must be an integer
+
+
+def test_sources_without_a_valid_doc_id_stay_plain_text(results):
+    assert results["srcNoId"] is None
+    assert results["srcBadId"] == [None, None]

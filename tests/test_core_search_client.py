@@ -9,7 +9,7 @@ from askncu_core.schemas import Chunk, DocSummary, StoredChunk
 
 STORED = {
     "id": "d:1:0", "text": "t", "title": "T", "source": "a.pdf", "source_type": "pdf",
-    "page": 1, "score": 0.12345678901234567,
+    "page": 1, "score": 0.12345678901234567, "doc_id": "0123456789ab",
 }  # fmt: skip
 
 
@@ -198,3 +198,13 @@ def test_lower_case_caller_internal_header_is_replaced_not_duplicated():
 
     _client(handler)._request("POST", "/v1/search", json={}, headers={"x-askncu-internal": "0"})
     assert seen == [["1"]]
+
+
+def test_stored_chunks_without_doc_id_still_parse():
+    old = {k: v for k, v in STORED.items() if k != "doc_id"}  # a reply from an older service
+    r = _client(
+        lambda request: httpx.Response(
+            200, json={"chunks": [old], "best_score": 0.5, "nearest": [], "gated": False}
+        )
+    ).search("q")
+    assert r.chunks[0].doc_id == ""

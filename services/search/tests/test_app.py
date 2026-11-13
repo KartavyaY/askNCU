@@ -58,7 +58,10 @@ def test_search_shape_gated_and_nearest(parts):
         "source_type",
         "page",
         "score",
+        "doc_id",
     }
+    assert body["chunks"][0]["doc_id"] == "d1"
+    assert all(n["doc_id"] == "d1" for n in body["nearest"])
     assert isinstance(body["best_score"], float)
     assert [n["id"] for n in body["nearest"]][0] == "a"
 

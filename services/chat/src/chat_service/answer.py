@@ -41,6 +41,7 @@ def _source_entry(n: int, chunk: StoredChunk) -> dict[str, Any]:
         "title": chunk.title,
         "source": chunk.source,
         "page": chunk.page,
+        "doc_id": chunk.doc_id,
     }
 
 

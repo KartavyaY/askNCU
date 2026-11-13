@@ -5,7 +5,16 @@ from chat_service.answer import answer
 from chat_service.prompt import NO_MATCH_MESSAGE, SYSTEM_PROMPT
 
 CHUNKS = [
-    StoredChunk("d:1:0", "Refunds are filed within 30 days.", "Hostel SOP", "h.pdf", "pdf", 1, 0.8),
+    StoredChunk(
+        "d:1:0",
+        "Refunds are filed within 30 days.",
+        "Hostel SOP",
+        "h.pdf",
+        "pdf",
+        1,
+        0.8,
+        "0123456789ab",
+    ),
     StoredChunk("d:2:0", "Late fee is Rs 500.", "Hostel SOP", "h.pdf", "pdf", 2, 0.7),
 ]
 
@@ -50,6 +59,7 @@ def test_answer_with_valid_and_invalid_citations(settings):
     assert "[9]" not in done["answer"]  # cleaned final answer
     assert [s["n"] for s in done["sources"]] == [1, 2]
     assert done["sources"][0]["label"] == "Hostel SOP, p.1"
+    assert done["sources"][0]["doc_id"] == CHUNKS[0].doc_id
     assert done["verified"] is True and done["truncated"] is False
 
     msgs = captured["messages"]

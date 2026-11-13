@@ -71,6 +71,11 @@ def test_chat_sse_streams_through_the_real_app(monkeypatch):
         "/documents",
         "/admin/api/metrics",
         "/admin/v1/documents",
+        "/sources",
+        "/sources/",
+        "/sources/0123456789ab/file",
+        "/v1/documents/0123456789ab/file",
+        "/documents/0123456789ab/file",
     ],
 )
 @pytest.mark.parametrize("method", ["GET", "POST", "PUT", "DELETE"])
@@ -109,3 +114,14 @@ def test_observability_is_set_up_for_the_gateway_without_metrics():
 @pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
 def test_no_api_docs_on_the_network_facing_gateway(path):
     assert TestClient(build_app()).get(path).status_code == 404
+
+
+@pytest.mark.parametrize("path", ["/", "/app.js", "/lib.js", "/app.css"])
+def test_web_files_are_revalidated_so_updates_show_at_once(path):
+    r = TestClient(build_app()).get(path)
+    assert r.status_code == 200
+    assert r.headers["cache-control"] == "no-cache"
+    assert "etag" in r.headers
+    # a matching ETag gives 304, so revalidating costs almost nothing
+    again = TestClient(build_app()).get(path, headers={"if-none-match": r.headers["etag"]})
+    assert again.status_code == 304

@@ -175,6 +175,12 @@ main {
 }
 .source .n { font-weight: 700; align-self: flex-start; }
 .source .label { overflow-wrap: anywhere; }
+a.source { text-decoration: none; cursor: pointer; min-height: 44px; } /* touch target */
+a.source { align-items: center; }
+a.source .n { align-self: auto; } /* the taller link chip keeps [n] level with its label */
+a.source:hover .label { text-decoration: underline; }
+a.source:hover { border-color: var(--chip-ink); }
+.source .act { font-weight: 700; margin-left: 2px; }
 .source.flash { border-color: var(--ncu-orange); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ncu-orange) 35%, transparent); }
 
 /* Badges & meta */

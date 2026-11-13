@@ -1,4 +1,5 @@
-"""Public routes: POST /chat (proxy to the chat service), POST /feedback, GET /health.
+"""Public routes: POST /chat (proxy to the chat service), POST /feedback, GET /health and
+GET /sources/{doc_id} (a source document, streamed from the documents service).
 
 There is no catch-all proxy: any other path is the static mount's (404) and no internal
 service route (`/metrics`, `/v1/...`, `/ready`) is reachable through the gateway."""
@@ -6,7 +7,8 @@ service route (`/metrics`, `/v1/...`, `/ready`) is reachable through the gateway
 import asyncio
 import json
 import logging
-from collections.abc import AsyncIterator
+import re
+from collections.abc import AsyncIterator, Mapping
 from typing import Annotated
 
 import anyio
@@ -17,11 +19,17 @@ from starlette.types import Receive, Scope, Send
 
 from askncu_core.chat import ERROR_MESSAGE
 from askncu_core.clients.chat import ChatReply
+from askncu_core.clients.documents import DocumentsClient, DocumentsError, FileReply
 from askncu_core.clients.feedback import FeedbackClient
 from askncu_core.errors import ServiceError
 from askncu_core.feedback import FeedbackIn
 from gateway_service import clients
-from gateway_service.deps import SettingsDep, forwarded_for, get_feedback_client
+from gateway_service.deps import (
+    SettingsDep,
+    forwarded_for,
+    get_documents_client,
+    get_feedback_client,
+)
 
 log = logging.getLogger(__name__)
 
@@ -121,6 +129,123 @@ def feedback(
         log.warning("feedback service failed (%s): %s", exc.kind, exc)
         raise HTTPException(503, "Couldn't save feedback, try again.") from exc
     return {"ok": True}
+
+
+# ---------- source documents ----------
+
+DOC_ID = re.compile(r"[0-9a-f]{12}")  # what documents' doc_id_for() makes: sha1 hex, cut to 12
+NOT_AVAILABLE = "This document is no longer available."
+SOURCE_UNAVAILABLE = "Couldn't open the document right now. Try again in a moment."
+# The only documents-service headers a browser gets. Content-Length stays so a download shows
+# progress; Content-Type is documents' fixed one; the rest are its safety headers (see
+# documents_service.download.file_headers). Set-Cookie and the like never pass.
+FILE_HEADERS = (
+    "content-type",
+    "content-disposition",
+    "content-length",
+    "x-content-type-options",
+    "content-security-policy",
+    "cache-control",
+)
+
+
+def _plain(message: str, status: int) -> Response:
+    return Response(
+        message,
+        status_code=status,
+        media_type="text/plain",
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+# The only types the gateway will hand to a browser (what documents' MEDIA_TYPES holds). It
+# checks again here, so a bug or a compromise upstream can't make the public port serve HTML.
+FILE_MEDIA_TYPES = frozenset(
+    {
+        "application/pdf",
+        "text/csv",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }
+)
+
+
+def _media_type(content_type: str) -> str:
+    return content_type.partition(";")[0].strip().lower()
+
+
+def _file_headers(upstream: Mapping[str, str]) -> dict[str, str] | None:
+    """The headers a browser gets for a document, or None if the upstream type isn't one of
+    ours. Safety headers are always set here, whatever documents sent; for anything but a PDF
+    the reply is also forced to be a sandboxed download (the upstream filename is kept)."""
+    headers = {k: upstream[k] for k in FILE_HEADERS if k in upstream}
+    media = _media_type(headers.get("content-type", ""))
+    if media not in FILE_MEDIA_TYPES:
+        return None
+    headers["x-content-type-options"] = "nosniff"
+    headers["cache-control"] = "no-store"
+    if media != "application/pdf":
+        headers["content-security-policy"] = "sandbox"
+        params = headers.get("content-disposition", "").partition(";")[2]
+        headers["content-disposition"] = "attachment" + (f";{params}" if params else "")
+    return headers
+
+
+class _FileStream(StreamingResponse):
+    """The document's bytes as they arrive, with the upstream response always closed (end,
+    browser gone, or never started).
+
+    If the upstream breaks mid-file the error is logged and then re-raised, on purpose: the
+    response already promised a Content-Length, and ending the body short would look like a
+    complete (corrupt) file to some clients. Re-raising makes the server abort the connection,
+    so the browser sees a failed download. (uvicorn logs the exception; that is expected.)"""
+
+    def __init__(self, reply: FileReply, **kwargs):
+        super().__init__(self._body(reply), **kwargs)
+        self._reply = reply
+
+    @staticmethod
+    async def _body(reply: FileReply) -> AsyncIterator[bytes]:
+        try:
+            async for chunk in reply.chunks():
+                yield chunk
+        except ServiceError as exc:
+            log.warning("document stream broke: %s", exc)
+            raise
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            await self._reply.aclose()
+
+
+@router.get("/sources/{doc_id}")
+async def source_file(
+    doc_id: str,
+    request: Request,
+    client: Annotated[DocumentsClient, Depends(get_documents_client)],
+) -> Response:
+    """Open a cited document. Public like the chat (it is what the answer cites), but only
+    this one route to documents, GET only, and the id must look like a real doc id before
+    anything is sent upstream; documents then finds the file by id, never by a path."""
+    if not DOC_ID.fullmatch(doc_id):
+        return _plain(NOT_AVAILABLE, 404)
+    try:
+        reply = await client.download(doc_id, headers=forwarded_for(request))
+    except DocumentsError as exc:
+        if exc.status == 404:
+            return _plain(NOT_AVAILABLE, 404)
+        log.warning("documents service failed (%s %s): %s", exc.status, exc.kind, exc.why)
+        return _plain(SOURCE_UNAVAILABLE, 503)
+    headers = _file_headers(reply.headers)
+    if headers is None:
+        log.warning(
+            "documents sent an unexpected content type: %r", reply.headers.get("content-type")
+        )
+        await reply.aclose()
+        return _plain(SOURCE_UNAVAILABLE, 503)
+    return _FileStream(reply, status_code=200, headers=headers)
 
 
 # ---------- health ----------

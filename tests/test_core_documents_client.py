@@ -338,3 +338,135 @@ def test_extra_headers_are_sent_on_every_call_and_the_internal_header_wins():
     c.delete("x", headers=h)
     asyncio.run(c.upload("a.pdf", _chunks(b"%PDF-"), "5", headers=h))
     assert seen == [("10.1.2.3", "1")] * 5
+
+
+# ------------------------------------------------------------------ download
+
+
+def _run(coro):
+    return asyncio.run(coro)
+
+
+async def _drain(reply):
+    return b"".join([c async for c in reply.chunks()])
+
+
+def test_download_streams_the_body_and_exposes_status_and_headers():
+    seen = []
+
+    def handler(request):
+        seen.append((request.method, request.url.raw_path.decode(), request.headers))
+        return httpx.Response(
+            200, content=b"%PDF-body", headers={"content-disposition": 'inline; filename="a.pdf"'}
+        )
+
+    async def go():
+        reply = await DocumentsClient(
+            "http://d", async_transport=httpx.MockTransport(handler)
+        ).download(
+            "abc123def456", headers={"x-forwarded-for": "10.0.0.7", "X-AskNCU-Internal": "0"}
+        )
+        return reply.status, reply.headers["content-disposition"], await _drain(reply)
+
+    status, disposition, body = _run(go())
+    assert (status, body) == (200, b"%PDF-body")
+    assert disposition == 'inline; filename="a.pdf"'
+    method, path, headers = seen[0]
+    assert (method, path) == ("GET", "/v1/documents/abc123def456/file")
+    assert headers["x-askncu-internal"] == "1"  # always set, whatever the caller sent
+    assert headers["x-forwarded-for"] == "10.0.0.7"
+
+
+def test_download_id_is_one_path_segment():
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.raw_path.decode())
+        return httpx.Response(200, content=b"x")
+
+    async def go():
+        c = DocumentsClient("http://d", async_transport=httpx.MockTransport(handler))
+        for bad in ("..", "a/b", "../x"):
+            await (await c.download(bad)).aclose()
+
+    _run(go())
+    assert seen == [
+        "/v1/documents/%2E%2E/file",
+        "/v1/documents/a%2Fb/file",
+        "/v1/documents/%2E%2E%2Fx/file",
+    ]
+
+
+def test_download_404_raises_with_the_services_status_and_detail():
+    def handler(request):
+        return httpx.Response(
+            404, json={"kind": "error", "detail": "This document is no longer available."}
+        )
+
+    with pytest.raises(DocumentsError) as err:
+        _run(
+            DocumentsClient("http://d", async_transport=httpx.MockTransport(handler)).download("x")
+        )
+    assert (err.value.status, err.value.kind) == (404, "error")
+    assert err.value.detail == "This document is no longer available."
+
+
+def test_download_unknown_error_body_counts_as_unavailable():
+    def handler(request):
+        return httpx.Response(502, text="<html>bad gateway</html>")
+
+    with pytest.raises(DocumentsError) as err:
+        _run(
+            DocumentsClient("http://d", async_transport=httpx.MockTransport(handler)).download("x")
+        )
+    assert (err.value.status, err.value.kind, err.value.detail) == (503, "busy", UNAVAILABLE)
+
+
+def test_download_transport_error_is_503_unavailable():
+    def handler(request):
+        raise httpx.ConnectError("refused", request=request)
+
+    with pytest.raises(DocumentsError) as err:
+        _run(
+            DocumentsClient("http://d", async_transport=httpx.MockTransport(handler)).download("x")
+        )
+    assert (err.value.status, err.value.detail) == (503, UNAVAILABLE)
+
+
+def test_download_builds_a_client_per_call_so_it_works_on_a_new_event_loop():
+    c = DocumentsClient(
+        "http://d",
+        async_transport=httpx.MockTransport(lambda r: httpx.Response(200, content=b"ok")),
+    )
+    for _ in range(2):  # two asyncio.run() calls = two event loops
+        assert _run(_drain_download(c)) == b"ok"
+
+
+async def _drain_download(c):
+    return await _drain(await c.download("x"))
+
+
+def test_download_oversized_error_body_counts_as_unavailable_and_is_not_read_whole():
+    read = []
+
+    class Body(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            for _ in range(1000):  # 1000 x 1 KB, far more than the cap
+                read.append(1)
+                yield b"x" * 1024
+
+        async def aclose(self):
+            pass
+
+    def handler(request):
+        return httpx.Response(404, stream=Body())
+
+    async def run():
+        c = DocumentsClient("http://d", async_transport=httpx.MockTransport(handler))
+        with pytest.raises(DocumentsError) as exc:
+            await c.download("x")
+        return exc.value
+
+    err = asyncio.run(run())
+    assert err.status == 503 and err.kind == "busy" and err.detail == UNAVAILABLE
+    assert len(read) <= 70  # stopped soon after 64 KB
