@@ -84,6 +84,7 @@ class PageOCR:
 
     Raises LLMBusyError (try again next run; nothing cached) or PageUnreadable
     (permanent for this image + model; cached so it isn't re-sent every run).
+    `on_outcome` (metrics) gets "ok", "paraphrase", "cached", "unreadable" or "busy".
     """
 
     def __init__(
@@ -93,12 +94,14 @@ class PageOCR:
         transcribe: Transcriber,
         min_interval_s: float = 0.0,
         sleep: Callable[[float], None] = time.sleep,
+        on_outcome: Callable[[str], None] | None = None,
     ):
         self.cache_dir = cache_dir
         self.model = model
         self._transcribe = transcribe
         self._min_interval = min_interval_s
         self._sleep = sleep
+        self._on_outcome = on_outcome or (lambda outcome: None)
         self._last_request = float("-inf")
         self.pages_new = 0  # pages transcribed by Gemini this run
         self.pages_cached = 0  # pages served from the cache
@@ -130,6 +133,7 @@ class PageOCR:
         if path.is_file():
             entry = json.loads(path.read_text(encoding="utf-8"))
             self.pages_cached += 1
+            self._on_outcome("cached")
             if "unreadable" in entry:
                 raise PageUnreadable(entry["unreadable"])
             return OCRResult(_tidy(entry["text"]), entry["extraction"])
@@ -143,8 +147,10 @@ class PageOCR:
                 extraction = "ocr-paraphrase"
                 text = self._request(png, OCR_FALLBACK_PROMPT)
         except LLMBusyError:
+            self._on_outcome("busy")
             raise  # temporary: don't cache, try again next run
         except LLMError as exc:
+            self._on_outcome("unreadable")
             self._write_cache(path, {"unreadable": str(exc)})
             raise PageUnreadable(str(exc)) from exc
 
@@ -153,4 +159,5 @@ class PageOCR:
             text = ""
         self._write_cache(path, {"text": text, "extraction": extraction})
         self.pages_new += 1
+        self._on_outcome("paraphrase" if extraction == "ocr-paraphrase" else "ok")
         return OCRResult(_tidy(text), extraction)

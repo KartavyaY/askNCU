@@ -1,9 +1,8 @@
 """Application settings, loaded from environment variables and `.env`."""
 
 from functools import lru_cache
-from pathlib import Path
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,22 +16,19 @@ class Settings(BaseSettings):
     llm_url: str = "http://127.0.0.1:8002"
     llm_connect_timeout_s: float = Field(5.0, gt=0)
     llm_read_timeout_s: float = Field(320.0, gt=0)
-    ocr_read_timeout_s: float = Field(180.0, gt=0)
 
     # Search service (internal URL; it alone opens the index and loads the embedding model).
     # Retrieval settings (TOP_K, MIN_SCORE, ...) are its SEARCH_* variables.
     search_url: str = "http://127.0.0.1:8003"
     search_timeout_s: float = Field(30.0, gt=0)
-    index_timeout_s: float = Field(600.0, gt=0)  # upserts embed on a CPU: can be slow
 
-    # Chunking (characters; ~4 chars per token, so ~800 tokens)
-    chunk_chars: int = 3200
-    chunk_overlap_chars: int = 480
-
-    # PDF pages with no text layer are read with Gemini vision (cached on disk)
-    pdf_ocr: bool = True
-    ocr_dpi: int = Field(150, ge=72, le=300)
-    ocr_min_interval_s: float = 4.0  # pacing: OCR shares the Gemini free-tier quota
+    # Documents service (internal URL; it owns the sources folder, ingestion and the
+    # indexer). The short timeout is for list, re-index and re-index status. Upload and delete
+    # use the long one: a delete waits for the documents -> search calls (5 + 30 s to list ids,
+    # then 5 + 600 s to delete), so it must exceed 640 s.
+    documents_url: str = "http://127.0.0.1:8004"
+    documents_timeout_s: float = Field(30.0, gt=0)
+    documents_write_timeout_s: float = Field(660.0, gt=0)
 
     # Chat
     max_question_chars: int = 1000
@@ -44,7 +40,6 @@ class Settings(BaseSettings):
     admin_password_hash: SecretStr = SecretStr("")
     session_secret: SecretStr = SecretStr("")
     admin_session_hours: float = Field(8, gt=0)
-    max_upload_mb: float = Field(20, gt=0)
 
     # Feedback service (internal URL; never exposed to browsers)
     feedback_url: str = "http://127.0.0.1:8005"
@@ -54,20 +49,6 @@ class Settings(BaseSettings):
     otel_exporter_otlp_endpoint: str | None = None
     metrics_enabled: bool = False
     log_json: bool = False
-
-    # Storage
-    data_dir: Path = Path("data")
-    sources_dir: Path = Path("sources")
-
-    @property
-    def ocr_cache_dir(self) -> Path:
-        return self.data_dir / "ocr_cache"
-
-    @model_validator(mode="after")
-    def _check_chunking(self) -> "Settings":
-        if not 0 <= self.chunk_overlap_chars < self.chunk_chars // 2:
-            raise ValueError("CHUNK_OVERLAP_CHARS must be at least 0 and below half of CHUNK_CHARS")
-        return self
 
 
 @lru_cache

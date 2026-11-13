@@ -5,16 +5,16 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from askncu import clients
-from askncu.config import Settings, get_settings
-from askncu.ingest.chunking import chunk_pages, faq_chunks
-from askncu.ingest.library import FILE_TYPES, load_titles, source_files, source_key
-from askncu.ingest.loaders import load_docx, load_faq_sheet, load_pdf
-from askncu.ingest.models import Chunk, doc_id_for
-from askncu.ingest.ocr import OCRResult, PageOCR
 from askncu_core.clients.llm import LLMClient
 from askncu_core.clients.search import SearchClient
 from askncu_core.errors import LLMBusyError, ServiceError
+from documents_service import clients
+from documents_service.chunking import chunk_pages, faq_chunks
+from documents_service.library import FILE_TYPES, load_titles, source_files, source_key
+from documents_service.loaders import load_docx, load_faq_sheet, load_pdf
+from documents_service.models import Chunk, doc_id_for
+from documents_service.ocr import OCRResult, PageOCR
+from documents_service.settings import Settings, get_settings
 
 log = logging.getLogger(__name__)
 
@@ -88,12 +88,18 @@ class LazyPageOCR(PageOCR):
     - No Gemini model on the service: also LLMBusyError (with a hint), so the PDF keeps its
       previous version instead of silently losing its OCR'd pages."""
 
-    def __init__(self, settings: Settings, client: LLMClient):
+    def __init__(
+        self,
+        settings: Settings,
+        client: LLMClient,
+        on_outcome: Callable[[str], None] | None = None,
+    ):
         super().__init__(
             settings.ocr_cache_dir,
             "",
             client.transcribe,
             min_interval_s=settings.ocr_min_interval_s,
+            on_outcome=on_outcome,
         )
         self._client = client
         self._url = settings.llm_url
@@ -103,18 +109,20 @@ class LazyPageOCR(PageOCR):
         try:
             info = self._client.info()
         except ServiceError as exc:
+            self._on_outcome("busy")
             raise LLMBusyError(
                 f"LLM service unreachable at {self._url}; PDF OCR needs it "
-                "- start it or set PDF_OCR=false"
+                "- start it or set DOCUMENTS_PDF_OCR=false"
             ) from exc
         model = info.get("ocr_model")
         if model:
             self.model = str(model)
         else:
             # Skipping OCR here would drop pages read earlier from the next version.
+            self._on_outcome("busy")
             raise LLMBusyError(
                 "the LLM service has no Gemini model configured; set "
-                "GEMINI_API_KEY/GEMINI_MODEL for it, or PDF_OCR=false"
+                "GEMINI_API_KEY/GEMINI_MODEL for it, or DOCUMENTS_PDF_OCR=false"
             )
         self._resolved = True
 
@@ -124,10 +132,14 @@ class LazyPageOCR(PageOCR):
         return super().__call__(png)
 
 
-def _default_ocr(settings: Settings) -> OCR | None:
+def default_ocr(
+    settings: Settings,
+    llm: LLMClient | None = None,
+    on_outcome: Callable[[str], None] | None = None,
+) -> OCR | None:
     if not settings.pdf_ocr:
         return None
-    return LazyPageOCR(settings, clients.get_ocr_llm_client(settings))
+    return LazyPageOCR(settings, llm or clients.get_ocr_llm_client(settings), on_outcome)
 
 
 def _count_ocr(ocr: OCR | None, report: IngestReport) -> None:
@@ -183,14 +195,15 @@ def ingest(
     store: SearchClient | None = None,
     settings: Settings | None = None,
     ocr: OCR | None = None,
+    on_ocr_outcome: Callable[[str], None] | None = None,
 ) -> IngestReport:
     """`ocr` reads PDF pages without a text layer; by default a cached Gemini
-    reader when PDF_OCR is on and Gemini is configured (tests pass a fake)."""
+    reader when DOCUMENTS_PDF_OCR is on and Gemini is configured (tests pass a fake)."""
     settings = settings or get_settings()
     sources_dir = sources_dir or settings.sources_dir
     store = store or clients.get_search_client(settings)
     if ocr is None:
-        ocr = _default_ocr(settings)
+        ocr = default_ocr(settings, on_outcome=on_ocr_outcome)
 
     report = IngestReport()
     if not sources_dir.is_dir():

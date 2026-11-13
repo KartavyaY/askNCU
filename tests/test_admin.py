@@ -1,61 +1,62 @@
-from contextlib import contextmanager
-
 import pytest
 from fastapi.testclient import TestClient
 
 from askncu.api import admin, auth
-from askncu.api.deps import get_feedback_client
+from askncu.api.deps import get_documents_client, get_feedback_client
 from askncu.api.main import app
 from askncu.config import get_settings
-from askncu.ingest import library
-from askncu.ingest.indexer import IndexerBusy, get_indexer
-from askncu.ingest.models import Chunk, doc_id_for
-from askncu.ingest.run import IngestReport
+from askncu_core.clients.documents import UNAVAILABLE, DocumentsError
 from tests.fakes import FakeFeedbackClient
 
 PASSWORD = "test-only-password"
 HEADERS = {admin.CSRF_HEADER: "1"}
 
 
-class FakeIndexer:
-    def __init__(self):
-        self.starts = 0
-        self.running = False
+class RecordingDocuments:
+    """Stands in for DocumentsClient: records calls, replies with canned JSON."""
 
-    def start(self):
-        self.starts += 1
-        return True
+    def __init__(self, error=None):
+        self.error = error
+        self.calls = []
 
-    @contextmanager
-    def exclusive(self):
-        if self.running:
-            raise IndexerBusy
-        yield
+    def _do(self, name, *args, reply=None):
+        self.calls.append((name, *args))
+        if self.error:
+            raise self.error
+        return reply if reply is not None else {"ok": True}
 
-    def status(self):
-        from askncu.ingest.indexer import IndexerStatus
+    def documents(self):
+        return self._do("documents", reply={"documents": [], "indexer": {}, "allowed": []})
 
-        return IndexerStatus(running=self.running, summary=str(IngestReport()))
+    def delete(self, doc_id):
+        return self._do("delete", doc_id)
+
+    def reindex(self):
+        return self._do("reindex", reply={"started": True, "queued": False, "indexer": {}})
+
+    def reindex_status(self):
+        return self._do("reindex_status", reply={"running": False, "queued": False})
+
+    async def upload(self, filename, body, content_length=None):
+        data = b"".join([part async for part in body])
+        return self._do("upload", filename, data, content_length, reply={"ok": True, "doc_id": "d"})
 
 
 @pytest.fixture
-def env(settings, store):
+def env(settings):
     from pydantic import SecretStr
 
     s = settings.model_copy(
         update={
             "admin_password_hash": SecretStr(auth.hash_password(PASSWORD)),
             "session_secret": SecretStr("k" * 40),
-            "max_upload_mb": 0.001,  # ~1 KB, so the size test stays small
         }
     )
-    s.sources_dir.mkdir(parents=True)
-    fake = FakeIndexer()
+    docs = RecordingDocuments()
     app.dependency_overrides[get_settings] = lambda: s
-    app.dependency_overrides[get_indexer] = lambda: fake
-    app.dependency_overrides[admin._store] = lambda: store
+    app.dependency_overrides[get_documents_client] = lambda: docs
     try:
-        yield s, fake, store
+        yield s, docs
     finally:
         app.dependency_overrides.clear()
 
@@ -94,13 +95,13 @@ def test_mutations_need_the_admin_header(env, method, url):
 
 
 def test_expired_session_rejected(env):
-    s, _, _ = env
+    s, _ = env
     c = TestClient(app)
     c.cookies.set(auth.COOKIE_NAME, auth.make_session(s, now=0), path="/admin")
     assert c.get("/admin/api/documents").status_code == 401
 
 
-def test_admin_not_configured(env, settings, store):
+def test_admin_not_configured(env, settings):
     app.dependency_overrides[get_settings] = lambda: settings  # no hash, no secret
     c = TestClient(app)
     assert c.get("/admin/api/session").json() == {"configured": False, "signed_in": False}
@@ -148,106 +149,6 @@ def test_admin_page_served(env):
         assert r.status_code == 200 and "askNCU admin" in r.text
 
 
-def test_upload_saves_generated_name_and_title(env):
-    s, fake, _ = env
-    c = signed_in()
-    r = c.post(
-        "/admin/api/documents",
-        params={"filename": "../Hostel Rules.pdf"},
-        content=b"%PDF-1.4 tiny",
-        headers=HEADERS,
-    )
-    assert r.status_code == 200, r.text
-    saved = library.source_files(s.sources_dir)
-    assert len(saved) == 1 and "Hostel" not in saved[0].name
-    assert library.title_for(s.sources_dir, saved[0]) == "Hostel Rules"
-    assert fake.starts == 1
-    docs = c.get("/admin/api/documents").json()["documents"]
-    assert docs[0]["title"] == "Hostel Rules" and docs[0]["status"] == "not_indexed"
-
-
-@pytest.mark.parametrize(
-    "filename,body,status",
-    [
-        ("virus.exe", b"MZ", 415),
-        ("fake.pdf", b"<html>hi</html>", 415),
-        ("sheet.xlsx", b"%PDF-", 415),
-        ("empty.pdf", b"", 400),
-        ("big.pdf", b"%PDF-" + b"x" * 5000, 413),
-    ],
-)
-def test_upload_rejections(env, filename, body, status):
-    s, fake, _ = env
-    c = signed_in()
-    r = c.post("/admin/api/documents", params={"filename": filename}, content=body, headers=HEADERS)
-    assert r.status_code == status
-    assert list(s.sources_dir.iterdir()) == []  # nothing left behind, not even temp files
-    assert fake.starts == 0
-
-
-def _chunk(doc_id: str, source: str, title: str) -> Chunk:
-    return Chunk(
-        id=f"{doc_id}-1",
-        doc_id=doc_id,
-        text="Hostel fees are due in July.",
-        source_type="pdf",
-        source=source,
-        title=title,
-        page=1,
-        content_hash="h1",
-    )
-
-
-def test_list_and_delete_hand_copied_document(env, embedder):
-    s, _, store = env
-    (s.sources_dir / "Calendar.pdf").write_bytes(b"%PDF-")
-    doc_id = doc_id_for("Calendar.pdf")
-    c1 = _chunk(doc_id, "Calendar.pdf", "Calendar")
-    store.upsert([c1])
-    c = signed_in()
-    docs = c.get("/admin/api/documents").json()["documents"]
-    assert docs[0]["chunks"] == 1 and docs[0]["status"] == "indexed" and docs[0]["indexed_at"]
-
-    assert c.delete(f"/admin/api/documents/{doc_id}", headers=HEADERS).status_code == 200
-    assert not (s.sources_dir / "Calendar.pdf").exists()
-    assert store.count() == 0
-    assert c.delete(f"/admin/api/documents/{doc_id}", headers=HEADERS).status_code == 404
-
-
-def test_delete_blocked_while_indexing(env):
-    s, fake, _ = env
-    (s.sources_dir / "A.pdf").write_bytes(b"%PDF-")
-    fake.running = True
-    c = signed_in()
-    r = c.delete(f"/admin/api/documents/{doc_id_for('A.pdf')}", headers=HEADERS)
-    assert r.status_code == 409
-    assert (s.sources_dir / "A.pdf").exists()
-
-
-def test_delete_path_traversal_ids_are_not_found(env):
-    c = signed_in()
-    for bad in ("..%2F..%2F.env", "..", "%2E%2E"):
-        assert c.delete(f"/admin/api/documents/{bad}", headers=HEADERS).status_code in (404, 405)
-
-
-def test_reindex_and_feedback(env):
-    s, fake, _ = env
-    c = signed_in()
-    assert c.post("/admin/api/reindex", headers=HEADERS).json()["started"] is True
-    assert fake.starts == 1
-    assert "running" in c.get("/admin/api/reindex").json()
-
-    fb = FakeFeedbackClient()
-    fb.rows = [
-        {"rating": "down", "question": "<b>q2</b>", "answer": "a2", "sources": []},
-        {"rating": "up", "question": "q1", "answer": "a1", "sources": []},
-    ]
-    app.dependency_overrides[get_feedback_client] = lambda: fb
-    down = c.get("/admin/api/feedback").json()["feedback"]
-    assert [f["question"] for f in down] == ["<b>q2</b>"]  # raw text; the page escapes it
-    assert len(c.get("/admin/api/feedback", params={"rating": "all"}).json()["feedback"]) == 2
-
-
 def test_non_ascii_cookie_is_401_not_500(env):
     c = TestClient(app)
     raw = {"cookie": "askncu_admin=\xe9.\xe9".encode("latin-1")}  # as a browser could send it
@@ -266,88 +167,6 @@ def test_pages_cannot_be_framed(env):
         assert r.status_code == 200, url
         assert r.headers["x-frame-options"] == "DENY", url
         assert r.headers["content-security-policy"] == "frame-ancestors 'none'", url
-
-
-def test_streamed_upload_over_limit_without_content_length(env):
-    s, fake, _ = env
-    c = signed_in()
-
-    def body():
-        yield b"%PDF-"
-        for _ in range(10):
-            yield b"x" * 500
-
-    r = c.post(
-        "/admin/api/documents", params={"filename": "big.pdf"}, content=body(), headers=HEADERS
-    )
-    assert r.status_code == 413
-    assert list(s.sources_dir.iterdir()) == []
-    assert fake.starts == 0
-
-
-def test_duplicate_upload_rejected(env):
-    s, fake, _ = env
-    c = signed_in()
-    send = lambda name: c.post(  # noqa: E731
-        "/admin/api/documents", params={"filename": name}, content=b"%PDF-1.4 same", headers=HEADERS
-    )
-    assert send("First.pdf").status_code == 200
-    r = send("Second.pdf")
-    assert r.status_code == 409 and "First" in r.json()["detail"]
-    assert len(library.source_files(s.sources_dir)) == 1
-    assert not [p for p in s.sources_dir.iterdir() if p.name.startswith(".upload-")]
-
-
-def test_upload_into_missing_sources_folder(env, embedder):
-    s, fake, store = env
-    s.sources_dir.rmdir()
-    c = signed_in()
-    send = lambda: c.post(  # noqa: E731
-        "/admin/api/documents", params={"filename": "New.pdf"}, content=b"%PDF-1", headers=HEADERS
-    )
-    # First install (empty index): the folder is created.
-    assert send().status_code == 200
-    assert s.sources_dir.is_dir()
-
-    # Folder gone while the index has documents (e.g. unmounted): refuse, so the
-    # next re-index can't sweep everything else away.
-    for p in s.sources_dir.iterdir():
-        p.unlink()
-    s.sources_dir.rmdir()
-    c1 = _chunk("d1", "Old.pdf", "Old")
-    store.upsert([c1])
-    r = send()
-    assert r.status_code == 503
-    assert not s.sources_dir.exists()
-    assert fake.starts == 1
-
-
-def test_delete_document_whose_file_is_gone(env, embedder):
-    _, _, store = env
-    c1 = _chunk("gone1", "Gone.pdf", "Gone")
-    store.upsert([c1])
-    c = signed_in()
-    docs = c.get("/admin/api/documents").json()["documents"]
-    assert docs[0]["status"] == "file_missing"
-    assert c.delete("/admin/api/documents/gone1", headers=HEADERS).status_code == 200
-    assert store.count() == 0
-
-
-def test_delete_with_real_indexer(env, embedder):
-    from askncu.ingest.indexer import Indexer
-
-    s, _, store = env
-    runs = []
-    real = Indexer(run=lambda: runs.append(1) or IngestReport(), background=False)
-    app.dependency_overrides[get_indexer] = lambda: real
-    (s.sources_dir / "A.pdf").write_bytes(b"%PDF-")
-    c = signed_in()
-    assert (
-        c.delete(f"/admin/api/documents/{doc_id_for('A.pdf')}", headers=HEADERS).status_code == 200
-    )
-    assert c.delete("/admin/api/documents/nope", headers=HEADERS).status_code == 404
-    st = real.status()
-    assert not st.running and not st.queued and runs == []
 
 
 def test_admin_feedback_unavailable_is_503(env):
@@ -370,57 +189,79 @@ def test_admin_feedback_passes_query_params(env):
     assert c.get("/admin/api/feedback", params={"limit": 201}).status_code == 422
 
 
-def _indexed_pdf(s, store, name="A.pdf"):
-    from askncu_core.schemas import Chunk
-
-    (s.sources_dir / name).write_bytes(b"%PDF-")
-    doc = doc_id_for(name)
-    store.upsert([Chunk(f"{doc}:1:0", doc, "Rule one.", "pdf", name, "A", 1, "h1")])
-    return doc
-
-
-def test_delete_index_failure_keeps_the_file(env):
-    from askncu_core.errors import ServiceError
-    from tests.test_search_down import Flaky
-
-    s, _, store = env
-    doc = _indexed_pdf(s, store)
-    app.dependency_overrides[admin._store] = lambda: Flaky(store, fail=("delete_doc",))
-    r = signed_in().delete(f"/admin/api/documents/{doc}", headers=HEADERS)
-    assert r.status_code == 503 and "Traceback" not in r.text
-    assert (s.sources_dir / "A.pdf").exists()  # nothing lost: the admin can retry
-    assert store.count() == 1
-    assert ServiceError  # the failure came from the search client
+def test_feedback_view_passes_through_rows(env):
+    fb = FakeFeedbackClient()
+    fb.rows = [
+        {"rating": "down", "question": "<b>q2</b>", "answer": "a2", "sources": []},
+        {"rating": "up", "question": "q1", "answer": "a1", "sources": []},
+    ]
+    app.dependency_overrides[get_feedback_client] = lambda: fb
+    c = signed_in()
+    down = c.get("/admin/api/feedback").json()["feedback"]
+    assert [f["question"] for f in down] == ["<b>q2</b>"]  # raw text; the page escapes it
+    assert len(c.get("/admin/api/feedback", params={"rating": "all"}).json()["feedback"]) == 2
 
 
-def test_delete_removes_the_index_entry_before_the_file(env, monkeypatch):
-    s, _, store = env
-    doc = _indexed_pdf(s, store)
-    order = []
-    real_delete_doc = store.delete_doc
-    store.delete_doc = lambda d: order.append("index") or real_delete_doc(d)
-    real_delete_file = library.delete_file
-    monkeypatch.setattr(
-        library, "delete_file", lambda *a: order.append("file") or real_delete_file(*a)
+# ---- the document routes are thin proxies to the documents service ----
+
+
+def test_document_routes_pass_the_service_json_through(env):
+    _, docs = env
+    c = signed_in()
+    assert c.get("/admin/api/documents").json() == {"documents": [], "indexer": {}, "allowed": []}
+    assert c.delete("/admin/api/documents/abc", headers=HEADERS).json() == {"ok": True}
+    assert c.post("/admin/api/reindex", headers=HEADERS).json()["started"] is True
+    assert c.get("/admin/api/reindex").json() == {"running": False, "queued": False}
+    assert [call[0] for call in docs.calls] == ["documents", "delete", "reindex", "reindex_status"]
+    assert docs.calls[1] == ("delete", "abc")
+
+
+def test_upload_streams_the_body_and_the_filename_to_the_service(env):
+    _, docs = env
+    c = signed_in()
+    r = c.post(
+        "/admin/api/documents",
+        params={"filename": "Hostel Rules \u00e9.pdf"},
+        content=b"%PDF-1.4 tiny",
+        headers=HEADERS,
     )
-    assert signed_in().delete(f"/admin/api/documents/{doc}", headers=HEADERS).status_code == 200
-    assert order == ["index", "file"]
-    assert store.count() == 0 and not (s.sources_dir / "A.pdf").exists()
+    assert r.status_code == 200 and r.json() == {"ok": True, "doc_id": "d"}
+    name, filename, body, declared = docs.calls[0]
+    assert (name, filename, body) == ("upload", "Hostel Rules \u00e9.pdf", b"%PDF-1.4 tiny")
+    assert declared == str(len(b"%PDF-1.4 tiny"))
 
 
-def test_file_delete_failure_after_index_delete_is_logged_not_a_stack_trace(
-    env, monkeypatch, caplog
-):
-    s, _, store = env
-    doc = _indexed_pdf(s, store)
+def test_upload_needs_a_filename_without_asking_the_service(env):
+    _, docs = env
+    c = signed_in()
+    assert c.post("/admin/api/documents", content=b"x", headers=HEADERS).status_code == 422
+    assert (
+        c.post("/admin/api/documents", params={"filename": ""}, headers=HEADERS).status_code == 422
+    )
+    assert docs.calls == []
 
-    def broken(*a):
-        raise PermissionError("read-only")
 
-    monkeypatch.setattr(library, "delete_file", broken)
-    with caplog.at_level("ERROR"):
-        r = signed_in().delete(f"/admin/api/documents/{doc}", headers=HEADERS)
-    assert r.status_code == 500 and "Traceback" not in r.text
-    assert "removed from search" in r.json()["detail"]
-    assert store.count() == 0  # the index entry is gone; a re-index would bring the file back
-    assert "indexed again at the next re-index" in caplog.text
+@pytest.mark.parametrize(
+    "method,url",
+    [
+        ("GET", "/admin/api/documents"),
+        ("POST", "/admin/api/documents?filename=a.pdf"),
+        ("DELETE", "/admin/api/documents/abc"),
+        ("POST", "/admin/api/reindex"),
+        ("GET", "/admin/api/reindex"),
+    ],
+)
+def test_service_errors_keep_their_status_and_message(env, method, url):
+    _, docs = env
+    docs.error = DocumentsError("busy", 409, "Re-indexing or another change is in progress.")
+    r = signed_in().request(method, url, content=b"%PDF-", headers=HEADERS)
+    assert r.status_code == 409
+    assert r.json() == {"detail": "Re-indexing or another change is in progress."}
+
+
+def test_documents_service_down_gives_the_friendly_503(env):
+    _, docs = env
+    docs.error = DocumentsError("busy", 503, UNAVAILABLE, why="ConnectError")
+    r = signed_in().get("/admin/api/documents")
+    assert r.status_code == 503 and r.json() == {"detail": UNAVAILABLE}
+    assert "Traceback" not in r.text and "ConnectError" not in r.text

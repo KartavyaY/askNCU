@@ -2,8 +2,8 @@ import threading
 
 import pytest
 
-from askncu.ingest.indexer import Indexer, IndexerBusy
-from askncu.ingest.run import IngestReport
+from documents_service.indexer import Indexer, IndexerBusy
+from documents_service.run import IngestReport
 
 
 def test_sync_run_records_report():
@@ -90,7 +90,7 @@ def test_exclusive_body_error_clears_state_and_runs_queued():
 
 
 def test_failed_thread_start_does_not_stick(monkeypatch):
-    import askncu.ingest.indexer as mod
+    import documents_service.indexer as mod
 
     class NoThread:
         def __init__(self, *a, **k):
@@ -104,3 +104,32 @@ def test_failed_thread_start_does_not_stick(monkeypatch):
     with pytest.raises(RuntimeError):
         ix.start()
     assert not ix.running and not ix.status().queued
+
+
+def test_on_finish_gets_the_report_and_the_duration():
+    seen = []
+    ix = Indexer(
+        run=lambda: IngestReport(documents=1),
+        background=False,
+        on_finish=lambda report, seconds: seen.append((report, seconds)),
+    )
+    ix.start()
+    [(report, seconds)] = seen
+    assert report.documents == 1 and seconds >= 0
+
+
+def test_on_finish_gets_none_for_a_crashed_run_and_never_breaks_the_indexer():
+    seen = []
+
+    def boom():
+        raise ValueError("boom")
+
+    def finish(report, seconds):
+        seen.append(report)
+        raise RuntimeError("metrics broke")
+
+    ix = Indexer(run=boom, background=False, on_finish=finish)
+    ix.start()
+    assert seen == [None]
+    st = ix.status()
+    assert st.failed and not st.running

@@ -1,14 +1,10 @@
-"""Search service failures while indexing and in the admin panel and chat."""
+"""Search service failures while indexing."""
 
-import pytest
-
-from askncu import clients
-from askncu.api import admin
-from askncu.chat.answer import ERROR_MESSAGE, answer
-from askncu.ingest.models import doc_id_for
-from askncu.ingest.run import ingest
 from askncu_core.errors import ServiceError
-from tests.conftest import write_pdf
+from documents_service.models import doc_id_for
+from documents_service.run import ingest
+
+from .helpers import write_pdf
 
 
 class Flaky:
@@ -97,63 +93,8 @@ def test_count_failure_on_an_empty_folder_leaves_the_index_alone(settings, store
     assert store.count() == 1
 
 
-def test_answer_gives_the_friendly_error_when_search_is_down(settings, monkeypatch):
-    class Down:
-        def search(self, q):
-            raise ServiceError("busy")
-
-    monkeypatch.setattr(clients, "get_search_client", lambda settings=None: Down())
-    events = list(answer("fees?", settings=settings))
-    assert events == [{"type": "error", "message": ERROR_MESSAGE}]
-
-
-def test_answer_default_retriever_uses_the_search_client_and_gates(settings, store):
-    events = list(answer("fees?", settings=settings))  # empty index: gated, no LLM call
-    assert events[-1]["no_match"] is True
-
-
-@pytest.mark.parametrize("path", ["/admin/api/documents"])
-def test_admin_is_503_when_search_is_down(settings, monkeypatch, path):
-    from fastapi.testclient import TestClient
-    from pydantic import SecretStr
-
-    from askncu.api import auth
-    from askncu.api.main import app
-    from askncu.config import get_settings
-
-    s = settings.model_copy(
-        update={
-            "admin_password_hash": SecretStr(auth.hash_password("pw-for-tests")),
-            "session_secret": SecretStr("k" * 40),
-        }
-    )
-    s.sources_dir.mkdir(parents=True)
-
-    class Down:
-        def __getattr__(self, name):
-            def boom(*a, **k):
-                raise ServiceError("busy")
-
-            return boom
-
-    app.dependency_overrides[get_settings] = lambda: s
-    app.dependency_overrides[admin._store] = lambda: Down()
-    try:
-        c = TestClient(app)
-        h = {admin.CSRF_HEADER: "1"}
-        creds = {"username": "admin", "password": "pw-for-tests"}
-        assert c.post("/admin/api/login", json=creds, headers=h).status_code == 200
-        r = c.get(path)
-        assert r.status_code == 503 and "Traceback" not in r.text
-        assert "search service" in r.json()["detail"].lower()
-        r = c.delete("/admin/api/documents/abc123", headers=h)
-        assert r.status_code == 503
-    finally:
-        app.dependency_overrides.clear()
-
-
 def test_changed_chunks_go_in_batches_then_stale_ids_are_deleted(settings, store, monkeypatch):
-    from askncu.ingest import run as run_mod
+    from documents_service import run as run_mod
 
     monkeypatch.setattr(run_mod, "UPSERT_BATCH", 2)
     sizes = []
@@ -197,7 +138,7 @@ class FailNthUpsert(Flaky):
 
 
 def test_first_batch_failing_says_previous_version_kept(settings, store, monkeypatch):
-    from askncu.ingest import run as run_mod
+    from documents_service import run as run_mod
 
     monkeypatch.setattr(run_mod, "UPSERT_BATCH", 2)
     src = settings.sources_dir
@@ -212,7 +153,7 @@ def test_first_batch_failing_says_previous_version_kept(settings, store, monkeyp
 def test_later_batch_failing_says_partly_updated_and_next_run_finishes(
     settings, store, monkeypatch
 ):
-    from askncu.ingest import run as run_mod
+    from documents_service import run as run_mod
 
     monkeypatch.setattr(run_mod, "UPSERT_BATCH", 2)
     src = settings.sources_dir

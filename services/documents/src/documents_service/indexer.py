@@ -9,20 +9,20 @@ One process only: run uvicorn with a single worker (the default).
 
 import logging
 import threading
+import time
 from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
-from functools import lru_cache
 from typing import Any
 
-from askncu.ingest.run import IngestReport, ingest
+from documents_service.run import IngestReport
 
 log = logging.getLogger(__name__)
 
 
 def _now() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
 @dataclass
@@ -42,8 +42,16 @@ class IndexerBusy(RuntimeError):
 
 
 class Indexer:
-    def __init__(self, run: Callable[[], IngestReport] | None = None, background: bool = True):
-        self._run = run or ingest
+    def __init__(
+        self,
+        run: Callable[[], IngestReport],
+        background: bool = True,
+        on_finish: Callable[[IngestReport | None, float], None] | None = None,
+    ):
+        """`on_finish(report, seconds)` runs after every run (report is None if it crashed);
+        it is for metrics and must not raise."""
+        self._run = run
+        self._on_finish = on_finish
         self._background = background  # tests run synchronously
         self._lock = threading.Lock()
         self._status = IndexerStatus()
@@ -119,11 +127,21 @@ class Indexer:
                 self._status.running = False
             raise
 
+    def _finished(self, report: IngestReport | None, began: float) -> None:
+        if self._on_finish is None:
+            return
+        try:
+            self._on_finish(report, time.monotonic() - began)
+        except Exception:  # metrics must never break a run
+            log.exception("re-index metrics callback failed")
+
     def _run_once(self) -> None:
+        began = time.monotonic()
         try:
             report = self._run()
         except Exception:  # never leave the status stuck on "running"
             log.exception("Re-index failed")
+            self._finished(None, began)
             with self._lock:
                 self._status.failed = True
                 self._status.summary = "Re-index failed; see the server log."
@@ -132,14 +150,10 @@ class Indexer:
                 self._status.finished_at = _now()
             return
         log.info("Re-index finished: %s", report)
+        self._finished(report, began)
         with self._lock:
             self._status.failed = False
             self._status.summary = str(report)
             self._status.report = asdict(report)
             self._status.errors = list(report.errors)
             self._status.finished_at = _now()
-
-
-@lru_cache
-def get_indexer() -> Indexer:
-    return Indexer()

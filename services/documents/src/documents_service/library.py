@@ -17,7 +17,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-from askncu.ingest.models import doc_id_for
+from documents_service.models import doc_id_for
 
 log = logging.getLogger(__name__)
 

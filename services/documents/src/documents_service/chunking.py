@@ -3,10 +3,10 @@
 import re
 from typing import TYPE_CHECKING
 
-from askncu.ingest.models import Chunk, PageText, sha256
+from documents_service.models import Chunk, PageText, sha256
 
 if TYPE_CHECKING:
-    from askncu.ingest.loaders import FaqPair
+    from documents_service.loaders import FaqPair
 
 
 def split_text(text: str, max_chars: int, overlap_chars: int) -> list[str]:

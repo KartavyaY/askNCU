@@ -1,1 +1,1 @@
-"""Document loaders, chunking, embedding and indexing (phase 1-2)."""
+"""CLI: re-index through the documents service (the sources and the index live there)."""

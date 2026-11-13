@@ -5,12 +5,12 @@ import json
 import pymupdf
 import pytest
 
-from askncu.ingest import ocr as ocr_mod
-from askncu.ingest.loaders import load_pdf
-from askncu.ingest.models import doc_id_for
-from askncu.ingest.ocr import OCRResult, PageOCR, PageUnreadable, _tidy
-from askncu.ingest.run import ingest
 from askncu_core import errors as llm
+from documents_service import ocr as ocr_mod
+from documents_service.loaders import load_pdf
+from documents_service.models import doc_id_for
+from documents_service.ocr import OCRResult, PageOCR, PageUnreadable, _tidy
+from documents_service.run import ingest
 
 TABLE = "| Programme | Annual fee |\n|---|---|\n| BCA | 1,65,000 |\n| MCA | 1,90,500 |"
 
@@ -250,13 +250,14 @@ def test_unreadable_page_on_new_pdf_still_indexes_text_pages(settings, store, em
     assert r.unchanged == 1
 
 
-def test_default_ocr_wiring(settings, monkeypatch, store, embedder):
-    from askncu import clients
-    from askncu.ingest.run import LazyPageOCR, _default_ocr
-    from tests.fakes import FakeLLMClient
+def testdefault_ocr_wiring(settings, monkeypatch, store, embedder):
+    from documents_service import clients
+    from documents_service.run import LazyPageOCR, default_ocr
 
-    assert _default_ocr(settings.model_copy(update={"pdf_ocr": False})) is None
-    lazy = _default_ocr(settings)
+    from .helpers import FakeLLMClient
+
+    assert default_ocr(settings.model_copy(update={"pdf_ocr": False})) is None
+    lazy = default_ocr(settings)
     assert isinstance(lazy, LazyPageOCR)  # no info() call yet
     with pytest.raises(llm.LLMBusyError, match="no Gemini model configured"):
         lazy(b"png")  # default fake: Gemini isn't configured on the service
@@ -278,9 +279,10 @@ def test_default_ocr_wiring(settings, monkeypatch, store, embedder):
 
 
 def test_model_is_looked_up_once_and_keys_the_cache(settings, monkeypatch):
-    from askncu import clients
-    from askncu.ingest.run import _default_ocr
-    from tests.fakes import FakeLLMClient
+    from documents_service import clients
+    from documents_service.run import default_ocr
+
+    from .helpers import FakeLLMClient
 
     fake = FakeLLMClient(info={"ocr_model": "g1"}, transcribe=lambda png, prompt: TABLE)
     calls = []
@@ -288,7 +290,7 @@ def test_model_is_looked_up_once_and_keys_the_cache(settings, monkeypatch):
     fake.info = lambda: calls.append(1) or real_info()
     monkeypatch.setattr(clients, "get_ocr_llm_client", lambda settings=None: fake)
     on = settings.model_copy(update={"ocr_min_interval_s": 0})
-    ocr = _default_ocr(on)
+    ocr = default_ocr(on)
     ocr(b"one")
     ocr(b"two")
     assert calls == [1] and ocr.model == "g1"
@@ -301,9 +303,10 @@ def test_model_is_looked_up_once_and_keys_the_cache(settings, monkeypatch):
 
 
 def test_llm_down_only_the_pdf_keeps_its_previous_version(settings, monkeypatch, store, embedder):
-    from askncu import clients
     from askncu_core.errors import ServiceError
-    from tests.fakes import FakeLLMClient
+    from documents_service import clients
+
+    from .helpers import FakeLLMClient
 
     src = settings.sources_dir
     src.mkdir(parents=True)
@@ -331,3 +334,24 @@ def test_llm_down_only_the_pdf_keeps_its_previous_version(settings, monkeypatch,
     assert "FAQ.pdf" in r.errors[0] and "LLM service unreachable" in r.errors[0]
     assert "PDF_OCR=false" in r.errors[0] and "previous version kept" in r.errors[0]
     assert r.added == 1
+
+
+def test_outcome_callback_reports_each_kind_of_result(tmp_path):
+    seen = []
+
+    def outcomes(transcribe):
+        return PageOCR(tmp_path, "m", transcribe, on_outcome=seen.append)
+
+    outcomes(FakeTranscriber())(b"\x89PNG one")  # transcribed
+    outcomes(FakeTranscriber())(b"\x89PNG one")  # from the cache
+    blocked = FakeTranscriber(error=[llm.LLMBlockedError("RECITATION"), None])
+    outcomes(blocked)(b"\x89PNG two")  # verbatim blocked, then the fallback prompt worked
+    with pytest.raises(llm.LLMBusyError):
+        outcomes(FakeTranscriber(error=llm.LLMBusyError("429")))(b"\x89PNG three")
+    with pytest.raises(PageUnreadable):
+        outcomes(FakeTranscriber(error=llm.LLMError("bad")))(b"\x89PNG four")
+    assert seen == ["ok", "cached", "paraphrase", "busy", "unreadable"]
+
+
+def test_no_callback_is_fine(tmp_path):
+    assert PageOCR(tmp_path, "m", FakeTranscriber())(b"\x89PNG x").text == TABLE

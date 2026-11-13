@@ -6,6 +6,11 @@ import httpx
 
 from askncu_core.errors import ERROR_KINDS, ErrorKind
 
+# Sent by our own clients on every state-changing call to an internal service that checks it.
+# A browser page can't add a custom header to a simple cross-site request, so a service that
+# requires it rejects forged form/text POSTs.
+INTERNAL_HEADER = "X-AskNCU-Internal"
+
 
 def make_client(
     base_url: str,

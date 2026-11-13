@@ -1,6 +1,7 @@
-from askncu.ingest.loaders import load_pdf
-from askncu.ingest.run import ingest
-from tests.conftest import write_pdf
+from documents_service.loaders import load_pdf
+from documents_service.run import ingest
+
+from .helpers import write_pdf
 
 
 def test_load_pdf_extracts_pages(tmp_path):
@@ -97,8 +98,8 @@ def test_empty_sources_folder_leaves_index_alone(settings, store, embedder):
 def test_uploaded_titles_used_and_documents_summary(settings, store, embedder):
     import json
 
-    from askncu.ingest.models import doc_id_for
-    from askncu.ingest.run import ingest
+    from documents_service.models import doc_id_for
+    from documents_service.run import ingest
 
     settings.sources_dir.mkdir(parents=True)
     write_pdf(settings.sources_dir / "3f9a0c1b2d4e5f60.pdf", ["Hostel fees are due in July."])

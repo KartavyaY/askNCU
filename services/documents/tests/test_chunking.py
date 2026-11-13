@@ -1,5 +1,5 @@
-from askncu.ingest.chunking import chunk_pages, split_text
-from askncu.ingest.models import PageText
+from documents_service.chunking import chunk_pages, split_text
+from documents_service.models import PageText
 
 
 def test_short_text_kept_whole():
@@ -45,7 +45,7 @@ def test_chunk_pages_keeps_page_numbers_and_stable_ids():
 
 
 def test_split_table_repeats_header_and_keeps_rows_whole():
-    from askncu.ingest.chunking import _repeat_table_headers
+    from documents_service.chunking import _repeat_table_headers
 
     rows = "\n".join(f"| Course {i} | {i * 1000} |" for i in range(300))
     text = "Fee table\n| Course | Fee |\n|---|---|\n" + rows

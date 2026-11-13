@@ -1,8 +1,8 @@
 import dataclasses
 
-import askncu.ingest.models as models
 import askncu_core.errors as errors
 import askncu_core.schemas as schemas
+import documents_service.models as models
 from askncu_core.errors import kind_for
 
 

@@ -1,21 +1,16 @@
 """Monolith -> LLMClient -> real llm service app (in process, fake providers and Gemini)."""
 
-import json
-
 import pytest
 from fastapi.testclient import TestClient
 
 from askncu import clients
 from askncu.chat.answer import BUSY_MESSAGE, answer
-from askncu.ingest import ocr as ocr_mod
-from askncu.ingest.run import ingest
 from askncu_core.clients.llm import LLMClient
 from askncu_core.errors import LLMBusyError
 from askncu_core.schemas import StoredChunk
 from llm_service import llm
 from llm_service.app import create_app
 from llm_service.settings import Settings as LLMSettings
-from tests.test_ocr import TABLE, image_pdf
 
 CHUNKS = [
     StoredChunk("d:1:0", "Refunds are filed within 30 days.", "Hostel SOP", "h.pdf", "pdf", 1, 0.8),
@@ -82,40 +77,6 @@ def test_default_factory_is_used_by_answer(monkeypatch, settings):
     monkeypatch.setattr(clients, "get_llm_client", lambda settings=None: client)
     events = list(answer("refund?", retriever=lambda q: CHUNKS, settings=settings))
     assert events[-1]["type"] == "done"
-
-
-def test_ocr_through_the_service_caches_on_the_reported_model(
-    monkeypatch, settings, store, embedder
-):
-    seen = []
-
-    def fake_transcribe(png, prompt, s):
-        seen.append(png)
-        return TABLE
-
-    monkeypatch.setattr(llm, "transcribe_image", fake_transcribe)
-    client = llm_client(monkeypatch, {})
-    monkeypatch.setattr(clients, "get_ocr_llm_client", lambda settings=None: client)
-    on = settings.model_copy(update={"ocr_min_interval_s": 0})
-    on.sources_dir.mkdir(parents=True)
-    image_pdf(on.sources_dir / "FAQ.pdf")
-
-    r = ingest(on.sources_dir, store, on)
-    assert (r.ocr_pages_new, r.errors) == (1, [])
-    assert len(seen) == 1 and seen[0].startswith(b"\x89PNG")
-    hits = store.search("BCA annual fee programme").chunks
-    assert any("1,65,000" in c.text for c in hits)
-    # One cache file, keyed on the model the service reported.
-    files = list(on.ocr_cache_dir.glob("*.json"))
-    assert len(files) == 1
-    assert json.loads(files[0].read_text())["text"] == TABLE
-    expected = ocr_mod.PageOCR(on.ocr_cache_dir, "gem-model", lambda p, q: "")._key(seen[0])
-    assert files[0].stem == expected
-    other = ocr_mod.PageOCR(on.ocr_cache_dir, "other-model", lambda p, q: "")._key(seen[0])
-    assert files[0].stem != other
-    assert len(seen) == 1
-    ingest(on.sources_dir, store, on)  # second run: from the cache
-    assert len(seen) == 1
 
 
 @pytest.mark.usefixtures("settings")

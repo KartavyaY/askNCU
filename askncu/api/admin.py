@@ -1,29 +1,24 @@
 """Admin panel API: sign-in, documents (list / upload / delete), re-index, feedback.
 
+Documents and re-index are thin proxies to the documents service (phase 7, M4).
+
 The page itself is `web/admin.html` (served at /admin); everything it shows comes
 from the /admin/api routes below, which all need a signed-in admin session.
 """
 
 import logging
-from dataclasses import asdict
-from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from askncu import clients
 from askncu.api import auth
-from askncu.api.deps import get_feedback_client
+from askncu.api.deps import get_documents_client, get_feedback_client
 from askncu.config import Settings, get_settings
-from askncu.ingest import library
-from askncu.ingest.indexer import Indexer, IndexerBusy, get_indexer
-from askncu.ingest.models import doc_id_for
+from askncu_core.clients.documents import DocumentsClient, DocumentsError
 from askncu_core.clients.feedback import FeedbackClient
-from askncu_core.clients.search import SearchClient
 from askncu_core.errors import ServiceError
 
 log = logging.getLogger(__name__)
@@ -36,19 +31,6 @@ CSRF_HEADER = "x-askncu-admin"
 router = APIRouter(prefix="/admin")
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
-IndexerDep = Annotated[Indexer, Depends(get_indexer)]
-
-
-def _store(settings: SettingsDep) -> SearchClient:
-    return clients.get_search_client(settings)
-
-
-StoreDep = Annotated[SearchClient, Depends(_store)]
-
-
-def _search_unavailable(exc: ServiceError) -> HTTPException:
-    log.warning("search service failed: %s", exc)
-    return HTTPException(503, "The search service is unavailable. Try again in a moment.")
 
 
 def require_admin(request: Request, settings: SettingsDep) -> None:
@@ -122,193 +104,66 @@ def logout(request: Request, response: Response) -> dict[str, bool]:
     return {"ok": True}
 
 
-# ---------- documents ----------
+# ---------- documents + re-index (proxied to the documents service) ----------
+# The documents service owns the sources folder, uploads and the indexer, and replies with
+# the same JSON, status codes and messages the admin page has always shown, so the routes
+# below pass them straight through.
+
+DocumentsDep = Annotated[DocumentsClient, Depends(get_documents_client)]
 
 
-def _documents(settings: Settings, store: SearchClient) -> list[dict[str, Any]]:
-    sources_dir = settings.sources_dir
-    indexed = store.documents()
-    titles = library.load_titles(sources_dir) if sources_dir.is_dir() else {}
-    files = library.source_files(sources_dir) if sources_dir.is_dir() else []
-    out = []
-    for path in files:
-        key = library.source_key(sources_dir, path)
-        doc_id = doc_id_for(key)
-        try:
-            stat = path.stat()
-        except FileNotFoundError:  # deleted since the folder was scanned
-            continue
-        summary = indexed.pop(doc_id, None)
-        out.append(
-            {
-                "doc_id": doc_id,
-                "title": library.title_for(sources_dir, path, titles),
-                "file": key,
-                "type": library.FILE_TYPES[path.suffix.lower()],
-                "size": stat.st_size,
-                "added_at": datetime.fromtimestamp(stat.st_mtime, UTC).isoformat(
-                    timespec="seconds"
-                ),
-                "chunks": summary.chunks if summary else 0,
-                "indexed_at": summary.indexed_at if summary else None,
-                "status": "indexed" if summary else "not_indexed",
-            }
-        )
-    # In the index, but the file is gone: removed on the next re-index.
-    for summary in indexed.values():
-        out.append(
-            {
-                "doc_id": summary.doc_id,
-                "title": summary.title if summary.source_type != "faq" else summary.source,
-                "file": summary.source,
-                "type": summary.source_type,
-                "size": None,
-                "added_at": None,
-                "chunks": summary.chunks,
-                "indexed_at": summary.indexed_at,
-                "status": "file_missing",
-            }
-        )
-    out.sort(key=lambda d: d["title"].lower())
-    return out
+def _documents_failed(exc: DocumentsError) -> HTTPException:
+    if exc.why:
+        log.warning("documents service failed: %s", exc.why)
+    return HTTPException(exc.status, exc.detail)
 
 
 @router.get("/api/documents", dependencies=[Admin])
-def list_documents(settings: SettingsDep, store: StoreDep, indexer: IndexerDep):
+def list_documents(client: DocumentsDep):
     try:
-        documents = _documents(settings, store)
-    except ServiceError as exc:
-        raise _search_unavailable(exc) from exc
-    return {
-        "documents": documents,
-        "indexer": asdict(indexer.status()),
-        "max_upload_mb": settings.max_upload_mb,
-        "allowed": sorted(library.FILE_TYPES),
-    }
-
-
-def _too_big(settings: Settings) -> HTTPException:
-    return HTTPException(413, f"Files can be at most {settings.max_upload_mb:g} MB.")
-
-
-def _prepare_sources_dir(settings: Settings, store: SearchClient) -> None:
-    sources_dir = settings.sources_dir
-    if not sources_dir.is_dir():
-        if store.count() > 0:
-            # Probably an unmounted or moved folder: creating an empty one here would
-            # make the next re-index remove every other document.
-            raise HTTPException(503, f"The sources folder ({sources_dir}) is missing.")
-        sources_dir.mkdir(parents=True, exist_ok=True)  # first install
-    library.remove_stale_temp_files(sources_dir)
+        return client.documents()
+    except DocumentsError as exc:
+        raise _documents_failed(exc) from exc
 
 
 @router.post("/api/documents", dependencies=[Admin])
 async def upload_document(
     request: Request,
-    settings: SettingsDep,
-    store: StoreDep,
-    indexer: IndexerDep,
+    client: DocumentsDep,
     filename: Annotated[str, Query(min_length=1, max_length=255)],
 ):
-    """Raw file body; the original name comes as `?filename=` (it may not be Latin-1)."""
-    limit = int(settings.max_upload_mb * 1024 * 1024)
-    declared = request.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > limit:
-        raise _too_big(settings)
+    """Raw file body; the original name comes as `?filename=` (it may not be Latin-1).
+    The body is streamed on to the documents service: nothing is buffered or saved here."""
     try:
-        library.upload_extension(filename)
-    except library.UploadError as exc:
-        raise HTTPException(415, str(exc)) from exc
-    try:
-        await run_in_threadpool(_prepare_sources_dir, settings, store)
-    except ServiceError as exc:
-        raise _search_unavailable(exc) from exc
-    sources_dir = settings.sources_dir
-    tmp, final = library.new_upload_path(sources_dir, filename)
-    title = library.clean_title(filename)
-
-    size = 0
-    head = b""
-    fh = await run_in_threadpool(tmp.open, "wb")  # disk I/O off the event loop
-    try:
-        try:
-            async for part in request.stream():
-                size += len(part)
-                if size > limit:  # also catches a missing or false Content-Length
-                    raise _too_big(settings)
-                if len(head) < 8:
-                    head += part[: 8 - len(head)]
-                await run_in_threadpool(fh.write, part)
-        finally:
-            await run_in_threadpool(fh.close)
-        if size == 0:
-            raise HTTPException(400, "The file is empty.")
-        try:
-            library.check_content(final.suffix.lower(), head)
-        except library.UploadError as exc:
-            raise HTTPException(415, str(exc)) from exc
-        dup = await run_in_threadpool(library.find_duplicate, sources_dir, tmp)
-        if dup is not None:
-            dup_title = library.title_for(sources_dir, dup)
-            raise HTTPException(409, f'This file is already uploaded as "{dup_title}".')
-        doc_id = await run_in_threadpool(library.publish_upload, sources_dir, tmp, final, title)
-    finally:
-        await run_in_threadpool(tmp.unlink, True)
-
-    log.info("Admin uploaded %s as %s (%d bytes)", title, final.name, size)
-    indexer.start()
-    return {"ok": True, "doc_id": doc_id, "file": final.name}
+        return await client.upload(
+            filename, request.stream(), request.headers.get("content-length")
+        )
+    except DocumentsError as exc:
+        raise _documents_failed(exc) from exc
 
 
 @router.delete("/api/documents/{doc_id}", dependencies=[Admin])
-def delete_document(doc_id: str, settings: SettingsDep, store: StoreDep, indexer: IndexerDep):
-    sources_dir = settings.sources_dir
+def delete_document(doc_id: str, client: DocumentsDep):
     try:
-        # No re-index may start (and read this file) while it's being deleted.
-        with indexer.exclusive():
-            path = library.find_file(sources_dir, doc_id) if sources_dir.is_dir() else None
-            if path is None and doc_id not in store.doc_ids():
-                raise HTTPException(404, "Document not found.")
-            # Index first: if the search service fails, nothing is lost (the file stays and
-            # the admin can retry). Answers stop citing the document right away.
-            store.delete_doc(doc_id)
-            if path is not None:
-                try:
-                    library.delete_file(sources_dir, path)
-                except OSError as exc:
-                    log.error(
-                        "Removed %s from the index but couldn't delete the file (%s); "
-                        "it will be indexed again at the next re-index",
-                        path.name,
-                        exc,
-                    )
-                    raise HTTPException(
-                        500,
-                        "The document was removed from search, but its file couldn't be "
-                        "deleted, so it will come back at the next re-index. Try again.",
-                    ) from exc
-                log.info("Admin deleted %s", path.name)
-    except IndexerBusy as exc:
-        raise HTTPException(
-            409, "Re-indexing or another change is in progress. Try again in a moment."
-        ) from exc
-    except ServiceError as exc:  # retrying works: the file may be gone but the index entry isn't
-        raise _search_unavailable(exc) from exc
-    return {"ok": True}
-
-
-# ---------- re-index ----------
+        return client.delete(doc_id)
+    except DocumentsError as exc:
+        raise _documents_failed(exc) from exc
 
 
 @router.post("/api/reindex", dependencies=[Admin])
-def reindex(indexer: IndexerDep):
-    started = indexer.start()
-    return {"started": started, "queued": not started, "indexer": asdict(indexer.status())}
+def reindex(client: DocumentsDep):
+    try:
+        return client.reindex()
+    except DocumentsError as exc:
+        raise _documents_failed(exc) from exc
 
 
 @router.get("/api/reindex", dependencies=[Admin])
-def reindex_status(indexer: IndexerDep):
-    return asdict(indexer.status())
+def reindex_status(client: DocumentsDep):
+    try:
+        return client.reindex_status()
+    except DocumentsError as exc:
+        raise _documents_failed(exc) from exc
 
 
 # ---------- feedback ----------

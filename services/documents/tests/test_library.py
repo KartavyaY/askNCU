@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from askncu.ingest import library
-from askncu.ingest.models import doc_id_for
+from documents_service import library
+from documents_service.models import doc_id_for
 
 
 def test_clean_title():

@@ -8,15 +8,12 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
     "pydantic-settings>=2.6",
-    "pymupdf>=2.1",
-    "python-docx>=1.2.0",
-    "openpyxl>=3.1.5",
-    "defusedxml>=0.7.1",
     "askncu-core",
 ]
 
 [tool.uv.sources]
 askncu-core = { workspace = true }
+askncu-documents-service = { workspace = true }
 askncu-feedback-service = { workspace = true }
 askncu-llm-service = { workspace = true }
 askncu-search-service = { workspace = true }
@@ -35,6 +32,7 @@ dev = [
     "httpx2>=2.16.0",
     "pytest>=8.3",
     "ruff>=0.8",
+    "askncu-documents-service",
     "askncu-feedback-service",
     "askncu-llm-service",
     "askncu-search-service",
@@ -48,7 +46,7 @@ build-backend = "hatchling.build"
 packages = ["askncu"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "services/feedback/tests", "services/llm/tests", "services/search/tests"]
+testpaths = ["tests", "services/documents/tests", "services/feedback/tests", "services/llm/tests", "services/search/tests"]
 addopts = "--import-mode=importlib"
 filterwarnings = [
     # SearchClient passes a per-request timeout; a TestClient (tests only) objects to that.
@@ -58,7 +56,7 @@ filterwarnings = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = [".", "packages/askncu-core/src", "services/feedback/src", "services/llm/src", "services/search/src"]
+src = [".", "packages/askncu-core/src", "services/documents/src", "services/feedback/src", "services/llm/src", "services/search/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

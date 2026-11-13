@@ -3,7 +3,7 @@
 Apps build themselves (and read settings) when their module is first imported, so the
 values are set at import time, before any test module is collected, for every test dir.
 Environment variables beat .env in settings. FEEDBACK_METRICS_ENABLED is left unset: the
-feedback and llm services default to metrics on.
+feedback, llm and documents services default to metrics on.
 """
 
 import os
@@ -21,6 +21,8 @@ _SAFE_OBSERVABILITY_ENV = {
     "SEARCH_OTEL_EXPORTER_OTLP_ENDPOINT": "",
     "SEARCH_LOG_JSON": "false",
     "SEARCH_WARMUP": "false",
+    "DOCUMENTS_OTEL_EXPORTER_OTLP_ENDPOINT": "",
+    "DOCUMENTS_LOG_JSON": "false",
 }
 os.environ.update(_SAFE_OBSERVABILITY_ENV)
 

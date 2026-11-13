@@ -5,8 +5,6 @@ from askncu.config import Settings
 def _settings(tmp_path, **kw) -> Settings:
     base = dict(
         _env_file=None,
-        data_dir=tmp_path / "data",
-        sources_dir=tmp_path / "sources",
         admin_username="admin",
         admin_password_hash=auth.hash_password("correct horse"),
         session_secret="s" * 40,

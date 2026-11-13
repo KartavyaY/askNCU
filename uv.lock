@@ -16,6 +16,7 @@ resolution-markers = [
 members = [
     "askncu",
     "askncu-core",
+    "askncu-documents-service",
     "askncu-feedback-service",
     "askncu-llm-service",
     "askncu-search-service",
@@ -179,17 +180,14 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "askncu-core" },
-    { name = "defusedxml" },
     { name = "fastapi" },
-    { name = "openpyxl" },
     { name = "pydantic-settings" },
-    { name = "pymupdf" },
-    { name = "python-docx" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "askncu-documents-service" },
     { name = "askncu-feedback-service" },
     { name = "askncu-llm-service" },
     { name = "askncu-search-service" },
@@ -202,17 +200,14 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "askncu-core", editable = "packages/askncu-core" },
-    { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "fastapi", specifier = ">=0.115" },
-    { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pydantic-settings", specifier = ">=2.6" },
-    { name = "pymupdf", specifier = ">=2.1" },
-    { name = "python-docx", specifier = ">=1.2.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "askncu-documents-service", editable = "services/documents" },
     { name = "askncu-feedback-service", editable = "services/feedback" },
     { name = "askncu-llm-service", editable = "services/llm" },
     { name = "askncu-search-service", editable = "services/search" },
@@ -247,6 +242,33 @@ requires-dist = [
     { name = "opentelemetry-instrumentation-httpx", specifier = ">=0.66b2" },
     { name = "opentelemetry-sdk", specifier = ">=1.45.2" },
     { name = "prometheus-client", specifier = ">=0.26.0" },
+]
+
+[[package]]
+name = "askncu-documents-service"
+version = "0.1.0"
+source = { editable = "services/documents" }
+dependencies = [
+    { name = "askncu-core" },
+    { name = "defusedxml" },
+    { name = "fastapi" },
+    { name = "openpyxl" },
+    { name = "pydantic-settings" },
+    { name = "pymupdf" },
+    { name = "python-docx" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "askncu-core", editable = "packages/askncu-core" },
+    { name = "defusedxml", specifier = ">=0.7.1" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "openpyxl", specifier = ">=3.1.5" },
+    { name = "pydantic-settings", specifier = ">=2.6" },
+    { name = "pymupdf", specifier = ">=2.1" },
+    { name = "python-docx", specifier = ">=1.2.0" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
 ]
 
 [[package]]

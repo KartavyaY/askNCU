@@ -13,10 +13,10 @@ from typing import TYPE_CHECKING
 
 import pymupdf
 
-from askncu.ingest.models import PageText, sha256
+from documents_service.models import PageText, sha256
 
 if TYPE_CHECKING:
-    from askncu.ingest.ocr import OCRResult
+    from documents_service.ocr import OCRResult
 
 log = logging.getLogger(__name__)
 
@@ -63,8 +63,8 @@ def load_pdf(
     - Page permanently unreadable: the page is skipped, `warn()` is told, and the
       rest of the document is still indexed.
     """
-    from askncu.ingest.ocr import PageUnreadable, render_page_png
     from askncu_core.errors import LLMBusyError
+    from documents_service.ocr import PageUnreadable, render_page_png
 
     warn = warn or (lambda msg: log.warning(msg))
     pages: list[PageText] = []
@@ -104,7 +104,8 @@ def load_pdf(
         log.warning("No extractable text in %s", path)
     elif skipped:
         log.warning(
-            "%s: pages %s are images/scans and were not read (set PDF_OCR=true and Gemini)",
+            "%s: pages %s are images/scans and were not read "
+            "(set DOCUMENTS_PDF_OCR=true and Gemini)",
             path.name,
             ", ".join(map(str, skipped)),
         )
