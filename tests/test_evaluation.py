@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from askncu.evaluation import (
+    PARTIAL_MARKER,
     AnswerRun,
     Case,
     Expect,
@@ -25,6 +26,7 @@ from askncu_core.chat import BUSY_MESSAGE
 from askncu_core.errors import LLMBusyError
 from askncu_core.schemas import StoredChunk
 from chat_service.answer import answer
+from chat_service.prompt import PARTIAL_PHRASE, SYSTEM_PROMPT
 
 GOLDEN = Path(__file__).resolve().parent.parent / "evals" / "golden.jsonl"
 
@@ -170,6 +172,27 @@ def test_grade_truncated_and_not_covered_with_citation():
     nc = case(type="not_covered", expect=[])
     cited = done(answer="I couldn't find this in the NCU documents. See [1].")
     assert grade_answer(nc, AnswerRun(done=cited, llm_called=True))["status"] == "fail"
+
+
+def test_partial_marker_matches_prompt():
+    assert PARTIAL_PHRASE in SYSTEM_PROMPT
+    assert PARTIAL_MARKER in normalise(PARTIAL_PHRASE)
+
+
+def test_grade_partial_answer():
+    # not covered + partial lead + citation -> review (no facts to check), never pass
+    nc = case(type="not_covered", expect=[])
+    partial = done(answer=f"{PARTIAL_PHRASE} The FAQ lists a girls' hostel [1].")
+    row = grade_answer(nc, AnswerRun(done=partial, llm_called=True))
+    assert row["status"] == "review"
+    # Gemini usually writes a curly apostrophe; the marker still matches
+    curly = done(answer=PARTIAL_PHRASE.replace("'", "\u2019") + " Girls' hostel [1].")
+    assert grade_answer(nc, AnswerRun(done=curly, llm_called=True))["status"] == "review"
+    para = done(answer="The NCU documents don't answer this direct question, but [1].")
+    assert grade_answer(nc, AnswerRun(done=para, llm_called=True))["status"] == "review"
+    # answerable + partial lead: graded on facts and citations as usual
+    ok = grade_answer(case(must_include=["girls"]), AnswerRun(done=partial, llm_called=True))
+    assert ok["status"] == "pass"
 
 
 def test_missing_facts_reports_absent_ones():

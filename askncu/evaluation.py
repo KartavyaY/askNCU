@@ -275,6 +275,10 @@ BUSY = "busy"
 # The system prompt tells the model to say it "can only help with NCU FAQs and SOPs".
 # Anything else that reached the LLM is left for a human to review.
 DECLINE_MARKERS = ("only help with ncu", "only answer questions about ncu")
+# The prompt's lead sentence (chat_service.prompt.PARTIAL_PHRASE) for an answer that gives
+# related facts but says the sources don't answer the question directly.
+# Prefix only: the model sometimes paraphrases the end ("... this direct question").
+PARTIAL_MARKER = "the ncu documents dont answer this"  # normalise() drops quotes
 
 
 @dataclass
@@ -335,7 +339,8 @@ def _cites_expected(case: Case, sources: list[dict[str, Any]]) -> Iterator[bool]
 
 def grade_answer(case: Case, run: AnswerRun) -> dict[str, Any]:
     """Deterministic grade. status: pass | fail | skipped (busy) | review (off-topic
-    answers that reached the LLM: there is no fixed decline phrase to check)."""
+    answers that reached the LLM: there is no fixed decline phrase to check; and
+    not-covered answers that give related facts after the partial-answer lead)."""
     row: dict[str, Any] = {
         "id": case.id,
         "type": case.type,
@@ -377,6 +382,10 @@ def grade_answer(case: Case, run: AnswerRun) -> dict[str, Any]:
         row["cited_expected"] = any(_cites_expected(case, sources))
     elif case.type == "not_covered":
         if not done["no_match"]:
+            if PARTIAL_MARKER in normalise(done["answer"]):
+                # Related facts with the "don't answer this directly" lead: there are no
+                # facts to check, so a human reads it (it could still assert something).
+                return {**row, "status": "review", "reason": "partial answer; check it"}
             reasons.append("answered instead of saying not found")
     else:  # off_topic
         declined = any(m in normalise(done["answer"]) for m in DECLINE_MARKERS)

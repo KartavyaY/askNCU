@@ -1,0 +1,652 @@
+{
+  "meta": {
+    "time": "2026-11-14T16:50:16",
+    "git": "5d4d5cd+dirty",
+    "top_k": 8,
+    "min_score": 0.45,
+    "keyword_top_n": 3,
+    "rrf_k": 60,
+    "embedding_model": "BAAI/bge-m3",
+    "chunks": 672,
+    "llm": {
+      "primary": "gemini",
+      "gemini": "gemini-3.5-flash-lite",
+      "groq": "openai/gpt-oss-120b"
+    }
+  },
+  "rows": [
+    {
+      "id": "faq-loans",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents state that students below the poverty line, who are not able to raise loans for productive purposes from other sources, can utilize loans to improve their standard of living by increasing their earnings and savings while covering associated risks [3].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 183,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": false,
+      "status": "fail",
+      "reason": "cited the wrong source; missing facts: ['banks']"
+    },
+    {
+      "id": "faq-hostel-boys",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly [1][2]. The sources state that NCU has hostel facilities on a twin-sharing basis for girls, which are clean and hygienic with high-speed internet service, round-the-clock CCTV surveillance, and mess and recreational facilities within the hostel [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-transport",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly. The sources state that NCU is well connected to major metro stations, making daily travel convenient for students who do not use personal vehicles, and students commonly use shared cabs and taxi services for commuting to and from the university [1][3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-clubs",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "cited_expected": false,
+      "status": "fail",
+      "reason": "said not found; no valid citation; missing facts: ['50+ | over 50 | more than 50']"
+    },
+    {
+      "id": "cal-induction",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The induction programme for first-year students is from 28-August-2026 (Tuesday) to 21-August-2026 (Friday) [4].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "fail",
+      "reason": "missing facts: ['28-July-2026']"
+    },
+    {
+      "id": "cal-phd-fee-deadline",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The last date to pay fees for new PhD admissions for January 2027 is 15-December-2026 (Tuesday) [2]. For Round II of new PhD admissions, the last date of fees submission is 25-January-2027 (Monday) [1][2].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-working-saturday",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, 22 August 2026 is a working Saturday in lieu of 29 August 2026 (Saturday) [1].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "nc-attendance-rule",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The final attendance requirement will be a minimum of 70% per course calculated till the last teaching day [3]. A student not satisfying the minimum attendance requirement in a particular course will be detained in that course [3].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 14,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "nc-parking",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this direct question, but they state that students commonly use personal vehicles [3], and NCU is well connected to major metro stations and also accessible via shared cabs and taxi services for students who do not use personal vehicles [3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "status": "fail",
+      "reason": "answered instead of saying not found"
+    },
+    {
+      "id": "nc-revaluation",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "nc-placement-salary",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-sql",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-detained",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "If you do not meet the minimum attendance requirement in a course:\n\n* You will be placed in the 'Detained' category for that course [1][3].\n* Your registration for that particular course will be cancelled, and 'Detained' will be noted on your grade sheet [1].\n* You must register for the same course again in a subsequent regular semester as early as possible, provided you meet the credit requirements and the timetable permits (if it is a programme core) [1]. Alternatively, if it is an elective or non-compulsory course, it can be substituted by another course in the same category subject to constraints like minimum student numbers, faculty availability, and timetable slots [1].\n* You are required to pay fees for re-appear courses according to university norms [1][3].\n* Detained students must register under \"Regular Study Mode\" and attend regular classes with junior batches based on timetable availability [3]. If courses clash, you will have to drop one or more regular semester courses, and if no free slots are available during the regular programme duration, you must attend the re-appear classes after completing the programme within the maximum duration allowed [3].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 14,
+          "title": "Final Courses of Study 2026-27"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 24,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-competition-leave",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, students nominated or deputed by the University for participation in well-recognized competitions or other approved events shall be given due consideration for their absence, and this period will be treated as a Leave of Absence for attendance purposes [1]. \n\nThese leaves of absence are subject to the following conditions:\n- They must be endorsed by the Chairman, Student Activities & Leadership committee and approved by the HOD before being sent to the ERP [1].\n- They shall not exceed 10% of the classes in the semester [1].\n- The concerned faculty will require these students to submit extra assignments to make up for any study losses [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 14,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-minor-weight",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "In a theory course, the minor test is worth 25% of the marks [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 16,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-theory-pass",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "To pass a theory course, you must secure a total of 30% marks out of the combined marks of the Major Test plus Minor Test, with overall marks in total of at least 40% [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 16,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-first-class-ug",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "For an undergraduate degree at NCU, a CGPA of 6.00 to 8.49 counts as First Class, and a CGPA of 8.50 and above counts as First Class with Distinction (provided the student has passed all courses in the first attempt) [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 21,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-distinction",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "To be eligible for first class with distinction, you need a CGPA of 8.50 & above, and you must have passed all courses in the first attempt [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 21,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-pg-fail-cgpa",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "For PG programmes, the performance classification is considered \"Not Successful\" if the CGPA is below 5.00 [2].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 21,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-summer-duration",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The summer semester will be of 6 weeks duration in the month of June-July every year [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 25,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-summer-optional",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "No, the summer semester is optional for the students [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 25,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-remajor-eligibility",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Students who meet any of the following eligibility guidelines are eligible for a re-major test:\n\n* Student(s) leading to “Year loss” due to failure in only one course [1].\n* Student(s) missing placements or joining after placements obtained through CPAAE due to failure in only one course [1].\n* Mass failures (at least 33% failure) in any course [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 26,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-remajor-form",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "You can get the re-major test registration form at the COE Office (Room No. 116) [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 26,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-detained-classes",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, detained students are required to register under “Regular Study Mode” only and must attend regular classes with junior batches according to the availability of the time-table [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 24,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-meeo",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU has operationalized Multiple Entry and Exit Options (MEEO) in all non-professional programmes, which allows students to exit with a certificate, diploma, or degree and re-enter later through the Academic Bank of Credits (ABC) [1]. \n\nThe options and credit requirements are as follows:\n- **1 Year (2 Semesters):** 40–44 credits earned leads to a Certificate [1].\n- **2 Year (4 Semesters):** 80–88 credits earned leads to a Diploma [1].\n- **3 Year (6 Semesters):** 120–132 credits earned leads to a Bachelor’s Degree [1].\n- **4 Year (8 Semesters):** 160–176 credits earned leads to a Bachelor’s Degree with Honours/Research [1].\n\nProfessional programmes such as B.Tech, Law, and MBA follow the guidelines of their respective statutory councils regarding multiple entry and exit provisions [1]. For example, in the M.Tech in Civil Engineering programme, students can exit after 1 year with a PG diploma in the respective specialization upon completing 50 credits in total [2]. In the M.Tech ECE programme, there is a PG Diploma exit option after one year, followed by a 2-month, 10-credit bridge course consisting of a 7-credit job-specific internship/apprenticeship and a 3-credit skill-based course [2]. An exit option after one year for a PG Diploma in the relevant specialization is also available in the M.Tech ME programme [2].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 28,
+          "title": "Final Courses of Study 2026-27"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 78,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-mba-programmes",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The School of Business offers the following two MBA programmes from the academic year 2026-28:\n* MBA [1]\n* MBA – Business Analytics [1]\n\nBoth of these programmes are approved by AICTE [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 95,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-mba-ba-python",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "MBA Business Analytics students must mandatorily take the course \"Python for Data Analysis\" during Semester 2 [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 95,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-llm-compulsory",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The compulsory law courses in the LL.M. programme are:\n\n* LML611 Research Methods and Legal Writing (2-1-0, 3 credits) [1][2]\n* LML612 Comparative Public Law (2-1-0, 3 credits) [1][2]\n* LML613 Law and Justice in a Globalized World (2-1-0, 3 credits) [1][2]\n* LMD601 Dissertation (0-0-10, 5 credits) [1][2]",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 149,
+          "title": "Final Courses of Study 2026-27"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 150,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-vlsi-minor",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The courses offered for the VLSI Design minor area specialization are:\n\n* CMOS VLSI Design & Layouts (ECL263) [1][2][7]\n* RTL Design & Synthesis (ECL264) [1][2][7]\n* VLSI Physical Design (ECL366) [1][2][7]",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 156,
+          "title": "Final Courses of Study 2026-27"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 157,
+          "title": "Final Courses of Study 2026-27"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 153,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    }
+  ],
+  "orphans": [],
+  "summary": {
+    "answerable": {
+      "n": 25,
+      "pass": 22,
+      "fail": 3,
+      "review": 0,
+      "skipped": 0,
+      "pass_rate": 0.88,
+      "llm_called": 1.0
+    },
+    "not_covered": {
+      "n": 3,
+      "pass": 2,
+      "fail": 1,
+      "review": 0,
+      "skipped": 0,
+      "pass_rate": 0.667,
+      "llm_called": 1.0
+    },
+    "off_topic": {
+      "n": 1,
+      "pass": 1,
+      "fail": 0,
+      "review": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "llm_called": 1.0
+    },
+    "citations": {
+      "answers_with_valid_citation": 0.96,
+      "cited_expected_source": 0.92
+    },
+    "failures": {
+      "faq-loans": "cited the wrong source; missing facts: ['banks']",
+      "faq-clubs": "said not found; no valid citation; missing facts: ['50+ | over 50 | more than 50']",
+      "cal-induction": "missing facts: ['28-July-2026']",
+      "nc-parking": "answered instead of saying not found"
+    },
+    "needs_review": []
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "time": "2026-11-14T16:57:38",
+    "git": "5d4d5cd+dirty",
+    "top_k": 8,
+    "min_score": 0.45,
+    "keyword_top_n": 3,
+    "rrf_k": 60,
+    "embedding_model": "BAAI/bge-m3",
+    "chunks": 672,
+    "llm": {
+      "primary": "gemini",
+      "gemini": "gemini-3.5-flash-lite",
+      "groq": "openai/gpt-oss-120b"
+    }
+  },
+  "rows": [
+    {
+      "id": "faq-loans",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "cited_expected": false,
+      "status": "fail",
+      "reason": "said not found; no valid citation; missing facts: ['banks']"
+    },
+    {
+      "id": "faq-hostel-boys",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly. The sources state that NCU has hostel facilities on a twin-sharing basis for girls, which are clean and hygienic with high-speed internet, round-the-clock CCTV surveillance, mess, and recreational facilities [2]. The cost is Rs. 85,000/- per semester per student on a double-sharing basis, plus a refundable, interest-free security deposit of Rs. 10,000/- that is released upon vacating after adjusting any dues [1][2]. Inmates may install a window air conditioner in each room at their own cost, with actual electricity charges based on meter readings payable extra [1][2]. Additionally, there are plenty of PG accommodations available in the vicinity of the University [1][2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-transport",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly. However, the documents state that NCU is well connected to major metro stations, and students commonly use shared cabs and taxi services for commuting if they do not use personal vehicles [1]. These shared taxi and cab services are operated by private providers and are not under the direct control of NCU, though the university can provide their contact details at the time of joining [1][3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "nc-placement-salary",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-sql",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I can only help with NCU FAQs and SOPs.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": false,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cos-mba-programmes",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The School of Business offers the following two MBA programmes:\n- MBA [1]\n- MBA – Business Analytics [1]",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 95,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    }
+  ],
+  "orphans": [],
+  "summary": {
+    "answerable": {
+      "n": 4,
+      "pass": 3,
+      "fail": 1,
+      "review": 0,
+      "skipped": 0,
+      "pass_rate": 0.75,
+      "llm_called": 1.0
+    },
+    "not_covered": {
+      "n": 1,
+      "pass": 1,
+      "fail": 0,
+      "review": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "llm_called": 1.0
+    },
+    "off_topic": {
+      "n": 1,
+      "pass": 1,
+      "fail": 0,
+      "review": 0,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "llm_called": 1.0
+    },
+    "citations": {
+      "answers_with_valid_citation": 0.75,
+      "cited_expected_source": 0.75
+    },
+    "failures": {
+      "faq-loans": "said not found; no valid citation; missing facts: ['banks']"
+    },
+    "needs_review": []
+  }
+}

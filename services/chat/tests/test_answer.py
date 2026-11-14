@@ -2,7 +2,12 @@ from askncu_core import errors as llm
 from askncu_core.chat import BUSY_MESSAGE, ERROR_MESSAGE
 from askncu_core.schemas import StoredChunk
 from chat_service.answer import answer
-from chat_service.prompt import NO_MATCH_MESSAGE, SYSTEM_PROMPT
+from chat_service.prompt import (
+    NO_MATCH_MESSAGE,
+    NOT_FOUND_PHRASE,
+    PARTIAL_PHRASE,
+    SYSTEM_PROMPT,
+)
 
 CHUNKS = [
     StoredChunk(
@@ -73,6 +78,22 @@ def test_uncited_answer_not_verified_and_truncation_flagged(settings):
     done = events[-1]
     assert done["verified"] is False
     assert done["truncated"] is True
+
+
+def test_partial_answer_is_not_no_match(settings):
+    cited = f"{PARTIAL_PHRASE} Refunds are filed within 30 days [1]."
+    done = run("refund for PhD?", CHUNKS, lambda m: FakeStream([cited]), settings)[-1]
+    assert done["no_match"] is False and done["verified"] is True
+    # Uncited partial answer: shown with the "not verified" badge
+    done = run("refund?", CHUNKS, lambda m: FakeStream([PARTIAL_PHRASE]), settings)[-1]
+    assert done["no_match"] is False and done["verified"] is False
+
+
+def test_prompt_rule_order():
+    # Off-topic decline comes before the not-found reply and its partial-answer exception,
+    # so a coding question is declined instead of answered from a course syllabus.
+    decline = SYSTEM_PROMPT.index("only help with NCU FAQs and SOPs")
+    assert decline < SYSTEM_PROMPT.index(NOT_FOUND_PHRASE) < SYSTEM_PROMPT.index(PARTIAL_PHRASE)
 
 
 def test_busy_error_is_friendly(settings):

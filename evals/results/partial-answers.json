@@ -1,0 +1,2322 @@
+{
+  "meta": {
+    "time": "2026-11-14T13:49:36",
+    "git": "5d4d5cd+dirty",
+    "top_k": 8,
+    "min_score": 0.45,
+    "keyword_top_n": 3,
+    "rrf_k": 60,
+    "embedding_model": "BAAI/bge-m3",
+    "chunks": 672,
+    "llm": {
+      "primary": "gemini",
+      "gemini": "gemini-3.5-flash-lite",
+      "groq": "openai/gpt-oss-120b"
+    },
+    "resumed": [
+      {
+        "time": "2026-11-14T15:20:17",
+        "git": "5d4d5cd+dirty",
+        "changed": []
+      },
+      {
+        "time": "2026-11-14T15:32:56",
+        "git": "5d4d5cd+dirty",
+        "changed": []
+      }
+    ],
+    "regraded": "2026-11-14T16:55:09 @ 5d4d5cd+dirty"
+  },
+  "rows": [
+    {
+      "id": "faq-established",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The institution was established in 1996 by the Educate India Society [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-rename",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "ITM University changed its name to The NorthCap University in 2015 [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-authority",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU was established under the Haryana Private University (Third Amendment) Act No. 25 of 2009 and subsequently under Ordinance No. 2 dated 22nd July 2015, issued by the Government of Haryana [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-ugc-recognised",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, NCU degrees are recognized by the University Grants Commission (UGC) under section 2(f) and have the authority to confer degrees under section 22 of the UGC Act of 1956 [2]. All degrees are recognized and listed on the UGC website, and the university also holds UGC 12B status [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-branches",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "No, The NorthCap University does not have any other branches [3][8].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 2,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-location",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NorthCap University (NCU) is located in Sector 23-A in the heart of Gurugram, Haryana [3]. Its location has the following proximity to key points:\n- 7 km from Indira Gandhi International Airport, New Delhi [3].\n- 2 km from Udyog Vihar industrial hub [3].\n- 5 km from DLF Cyber City and Ambience Mall [3].\n- 6 km from 32nd Avenue [3].\n- 18 km from Manesar industrial hub [3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-airport",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NorthCap University campus is located 7 km from Indira Gandhi International Airport, New Delhi [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-metro",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The nearest metro stations to The NorthCap University are IndusInd Bank Cyber City, Cyber City, and IFFCO Chowk [2]. A new metro station has also been proposed in the upcoming phase, located right next to the University [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-accreditations-short",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU holds the following academic accreditations and recognitions:\n\n* Recognised by the University Grants Commission and accorded UGC 12(B) Status [3].\n* MBA is approved by the All India Council for Technical Education (AICTE) [3].\n* School of Law is recognised by the Bar Council of India, Govt. of India [3].\n* Recognised as an Institution of Happiness (IOH), 2022 [3].\n* Member of the Association of Indian Universities [3].\n* Rated 5 stars for Excellence by the QS Stars Rating System (Quacquarelli Symonds) and ranked among the Top 3 universities in India [3].\n* Accredited by the National Assessment and Accreditation Council (NAAC) as a Grade “A” university [3].\n* Accredited by Accreditation Services for International Colleges & Universities (ASIC) as a 'PREMIER INSTITUTION with Commendable Grades' [3].\n* Member of the International Students Exchange Programme [3].\n* Member of the American Society for Quality (India) [3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-accreditations-verbatim",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NorthCap University enjoys the following academic accreditations and recognitions:\n\n* Recognised by the University Grants Commission and accorded UGC 12(B) Status [1].\n* Approved by the All India Council for Technical Education (AICTE) for the MBA program [1].\n* Recognised by the Bar Council of India, Govt. of India for the School of Law [1].\n* Recognised as an Institution of Happiness (IOH), 2022 [1].\n* Member of the Association of Indian Universities [1].\n* Rated 5 stars for Excellence by the QS Stars Rating System (Quacquarelli Symonds) and ranked among the Top 3 universities in India [1].\n* Accredited by the National Assessment and Accreditation Council (NAAC) as a Grade “A” university [1].\n* Accredited by Accreditation Services for International Colleges & Universities (ASIC) as a 'PREMIER INSTITUTION with Commendable Grades' [1].\n* Member of the International Students Exchange Programme [1].\n* Member of the American Society for Quality (India) [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-naac-grade",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU is accredited by the National Assessment and Accreditation Council (NAAC) as a Grade “A” university [3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-nirf",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU has an All India Rank Band of 100-150 in the University Category under the National Institutional Ranking Framework (NIRF), 2025 [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-qs-stars",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU is rated 5 stars for Excellence by the QS Stars Rating System (Quacquarelli Symonds) [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-green-awards",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, NCU has won several awards for cleanliness and sustainability:\n\n* Winner of the District Environment Championship Award 2025-26 by the National Edu Trust of India (registered under MSME, Govt. of India) [1].\n* Awarded with Diamond Band in Green Ranking by Sustainable Institutions of India, 2025 [1].\n* Recipient of the 'Exemplary Performance Award' under 'Existing Buildings' in the 15th GRIHA Summit, 2023 [1].\n* Award for 'Eco-friendly and sustainable campus' by Assocham, 2022 [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-btech-cse",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The annual fee for BTech CSE is Rs. 3,27,500, and for NRI/international students it is Rs. 4,68,000 [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-btech-ece-nri",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "For BTech ECE (Semiconductor Design and Technology), NRI or international students pay an annual fee of 5,88,000 [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-robotics",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The annual fees for the BTech in Robotics & AI programme for the academic year 2026-2027 are:\n\n- Rs. 3,27,500 for regular students [2].\n- Rs. 4,68,000 for NRI / International students [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "elig-btech",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "For BTech admission, candidates must qualify JEE Mains, CUET-UG, or any other National Level Test in the discipline of the undergraduate programme [1]. In case a student has not appeared in any of these examinations, NCU will conduct its own entrance test in the discipline of the undergraduate programme [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "btech-specialisations",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The specialisations offered in BTech Computer Science & Engineering (CSE) are:\n\n- Full Stack Development [2][4][6]\n- Cyber Security & Forensics [2][4][6]\n- Blockchain [2][4][6]\n- Cloud Computing [2][4][6]\n- Artificial Intelligence & Machine Learning [2][6]\n- Data Science [2][6]\n- Gaming AR & VR (or Gaming, Augmented Reality & Virtual Reality) [2][6]\n- IoT & 5G [2][6]\n- Quantum Computing in AI [2][6]",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 8,
+          "title": "Final Courses of Study 2026-27"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 36,
+          "title": "Final Courses of Study 2026-27"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 4,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-bca",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Here are the annual fees for BCA programmes at NCU:\n\n- **BCA* (3 Years / 4 Years) with Web Application Development or Mobile Application Development:** Rs. 1,65,000 for regular students and Rs. 2,51,000 for NRI/International students [4].\n- **BCA (3 Years) with Media and IT or Game Development:** Rs. 1,65,000 for regular students and Rs. 2,51,000 for NRI/International students [7].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-mca",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The yearly fee for MCA is ₹1,90,500 for regular students and ₹2,92,500 for NRI/international students [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "elig-mtech",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "For the MTech programme, candidates must qualify GATE, CUET-PG, or any other National Test in the discipline of the PG programme [1]. If a student has not appeared in any of these entrance examinations, NCU will conduct its own entrance test in the discipline of the PG programme [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 5,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-ba-psychology",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The annual fee for the BA (Hons) Psychology programme is Rs. 1,25,000 for regular students and Rs. 1,88,000 for NRI/international students [3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-bba",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The annual fee for the BBA programme (3 Years / 4 Years) is Rs. 2,41,000 for regular students and Rs. 3,30,000 for NRI/International students [3]. \n\nFor the BBA (3 Years) programme with specializations in Business Analytics, Digital Marketing, Entrepreneurship & Family Business, the annual fee is Rs. 2,67,000 for regular students and Rs. 3,51,000 for NRI/International students [5].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 6,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-mba",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The annual fee for the MBA program is ₹4,64,000 for regular students and ₹6,72,500 for NRI/international students [3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "elig-mba",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "For MBA admission, applicants must qualify GMAT, CAT, XAT, SNAP, CMAT, CUET-PG, or any other National Test in the discipline of the PG programme [3]. If a student has not appeared in any of these entrance examinations, NCU will conduct its own entrance test in the discipline of the PG programme [3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ma-psych-specialisations",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The specialisations available in the MA Psychology programme are:\n- Clinical Psychology [3][6]\n- Organisational Behaviour [3][6]\n- Counselling Psychology [3] (also referred to as Applied Psychology in fee listings) [6]",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 129,
+          "title": "Final Courses of Study 2026-27"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 7,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-bba-llb",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The annual fee for BBA-LLB (Hons) is 2,13,000 for regular students and 3,24,000 (equivalent foreign exchange) for NRI/international students [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-llm",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The annual fee for the LLM programme is Rs. 2,23,500 for regular students and Rs. 3,43,000 for NRI/international students [4].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "elig-law",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, CLAT is accepted for admission to law programmes at NCU [1]. Specifically:\n- For the BBA-LLB (Hons) (5 Years Integrated Degree) programme, candidates must qualify CLAT, AILET, LSAT, LNAT, CUET-UG, or any other National Level Test in the discipline of the UG programme [1].\n- For the LLM (1 Year) programme, candidates must qualify CLAT, AILET, LSAT, LNAT, CUET-PG, or any other National Test in the discipline of the PG programme [1].\n- Admission to NCU programmes is also broadly based on reputed national level entrance tests including CLAT [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 8,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 7,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-sound-engg",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The annual fee for BSc Sound Engineering is Rs. 2,12,000 for regular students and 3,23,000 (equivalent foreign exchange) for NRI/international students [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-jmc",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The annual fees for BA (JMC) Media Production are:\n- NRI/International Students (Annual Equivalent Foreign Exchange): 2,18,000 [1]\n- Other students: 1,43,000 [1]",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 9,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "fee-phd",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The annual fee for the PhD programme is Rs. 1,06,000 for regular students and Rs. 1,33,000 for NRI/international students [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "elig-phd",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "To apply for a PhD at NCU, you need a postgraduate (PG) degree with a minimum of 60% marks (for Engineering, Management, Applied Sciences, and Psychology) or 55% marks for Law and English [1]. There is a 5% relaxation in the minimum eligibility criteria for working professionals, except for Law and English [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-foreign-languages",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, NCU offers Foreign Language Electives (FLE) across all departments except the School of Law [1]. Students can choose from a range of languages that include French and German [1]. Additionally, specific course descriptions for French-II and German-I/II are available in the curriculum documents [3][5].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 224,
+          "title": "Final Courses of Study 2026-27"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 223,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-switch-specialisation",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, for BTech programmes, the first year is common for all Computer Science specialisations, and students are required to finalise their specialisation at the end of the second semester [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-admission-docs",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "At admission, the following mandatory documents are required:\n- Aadhar Card [2]\n- Passport-size photo [2]\n- Migration certificate [2]\n- 10th & 12th Marksheet [2]\n- Medical Certificate [2]\n- Character Certificate [2]\n\nPlease note that the exact list of mandatory documents may vary depending on the specific programme or school you are applying to (School of Engineering and Technology, School of Management & Liberal Studies, or School of Law), so you should refer to the relevant Admission Policy [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 10,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-new-programmes",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU has started the following new programmes:\n\n**For Academic Year 2026:**\n- B Tech in Robotics & AI (2026) [8]\n- BTech in Electronics and Communication Engineering (ECE) with a specialisation in Semiconductor Design and Technology (in collaboration with IIT Mandi and NSDC) [8]\n- 18-credit track in Quantum Computing under BTech Computer Science and Engineering (CSE), following the AICTE Model Curriculum [8]\n\n**For Academic Year 2024–25:**\n- Bachelor of Commerce (BCom) with ACCA Certification [8]\n- Master of Arts (MA) in English [8]\n- Master of Arts (MA) in Psychology [8]",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-security-deposit",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, there is an interest-free refundable security deposit of Rs. 10,000 payable at admission [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-fee-increase",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, the Annual Fee is subject to a year-on-year increase of 3% [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-student-population",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "cited_expected": false,
+      "status": "fail",
+      "reason": "said not found; no valid citation; missing facts: ['3415']"
+    },
+    {
+      "id": "faq-safety",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU provides a 24x7 guarded campus with a zero-tolerance anti-ragging policy, regular audits, awareness programs, and a responsive support system [1]. The campus also features 24x7 CCTV surveillance, biometric attendance, and the Vizitor app for entry and exit management [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-merit-scholarship",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "For undergraduate admissions, merit-based scholarships offer up to a 35% tuition fee waiver based on 12th grade performance (CBSE/equivalent) [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-single-girl",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, a Single Girl Child Scholarship is offered, providing a 15% tuition fee scholarship for single girl students in undergraduate programs [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 11,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-deans-list",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "To be eligible for the Dean’s List Merit Scholarship (which provides a 20% tuition fee waiver), you need to secure a CGPA of 9.50+ or achieve the top position in your batch with a minimum CGPA of 9.00, having cleared all subjects in the first attempt [3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-employee-ward",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, a 25% concession on tuition fees is available for university employees’ ward(s) and spouse [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-hatch",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, NCU offers financial support in collaboration with Hatch Associates India Pvt. Ltd. to meritorious girl students in STEM who belong to economically weaker sections [1]. Eligible students must have a family income below Rs. 10,00,000 per annum and a minimum 60% score in the previous semester, and they must not be receiving any other scholarship or aid [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-food",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly. However, the sources state that the university mess serves freshly prepared vegetarian meals three times a day, and the campus cafeteria offers a wide range of vegetarian dishes [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-loans",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly, but they state regarding education loans that students below the poverty line who are not able to raise a loan for productive purposes from other sources can improve their standard of living by increasing their earning and saving, covering associated risks [3].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 183,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": false,
+      "status": "fail",
+      "reason": "cited the wrong source; missing facts: ['banks']"
+    },
+    {
+      "id": "faq-hostel-boys",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly. The sources state that NCU has hostel facilities on a twin-sharing basis for girls, which are clean and hygienic with high-speed internet, round-the-clock CCTV surveillance, and mess and recreational facilities [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-hostel-fee",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The cost of boarding and lodging is Rs. 85,000/- per semester per student on a double-sharing basis [1]. A refundable, interest-free security deposit of Rs. 10,000/- is applicable and will be released at the time of vacating the hostel after the adjustment of any applicable dues [1]. If a window air conditioner is installed by the inmates at their own cost, actual electricity charges based on meter reading will be extra and payable by them [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-hostel-ac",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, a window air conditioner may be installed in each room by the inmates at their own cost [1][2]. If an air conditioner is installed, the actual electricity charges based on meter reading will be extra and payable by the inmates [1][2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-pg",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, there are plenty of PG accommodations available in the vicinity of the University for students who do not wish to stay in the hostel [1][2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-transport",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly. However, the sources state that NCU is well connected to major metro stations and students commonly use shared cabs and taxi services for commuting if they do not use personal vehicles [1]. Shared taxi services are easily available, and the university can provide their contact details upon joining, though these services are operated by private providers and are not under NCU's direct control [3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 12,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-internship-mandatory",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, internships are a mandatory component of the programmes, and all students undertake them as per the academic calendar guidelines [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-placements",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Placements at NCU are handled by a dedicated on-campus placement department called Career Services & Alumni Relations (CSAR) [3].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 13,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-partners",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU partners with the following foreign universities and institutes:\n\n* George Washington University, USA [1]\n* University of Illinois - Urbana-Champaign, USA [1]\n* The Queensland University of Technology, USA [1]\n* Shibaura Institute of Technology, Japan [1]\n* University of North Florida, USA [1]\n* University of East Anglia, UK [1]\n* Salem State University, USA [1]\n* Binus University, Indonesia [1]\n* Almaty Management University, Kazakhstan [1]\n* Vilnius Tech University, Lithuania [1]\n* University of Regina, Canada [1]\n* Santa Clara University, USA [1]\n* UDF Centro Universitario, Brazil [1]\n* Universiti Teknologi Malaysia, Malaysia [1]\n* University of Dayton, Malaysia [1]\n* University of Chester, UK [1]\n* Providence University, Taiwan [1]\n* The City College of New York, USA [1]\n* Loyola Marymount University, USA [1]\n* National Tsing Hua University, Taiwan [1]\n* William & Mary, USA [1]\n* The Universidad Autónoma de Guadalajara, Mexico [1]\n* Northern Illinois University, USA [1]\n* Mapua Malayan Colleges Laguna, Philippines [1]\n* CTIF Global Capsule (CGC), Denmark [1]",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-exchange",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, NCU's International Relations Office (IRO) facilitates global exposure through student exchange programs, summer internships, research collaborations, and dual degrees [1]. Students can apply to partner universities abroad, provided they meet the host institution's eligibility criteria, which include academic scores, language proficiency, and any required documentation [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 14,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-ug-admission-steps",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "To apply for an undergraduate programme at NCU, follow these steps:\n\n* **Register and Apply:** Visit the application website (https://apply.ncuindia.edu/) and fill out the application form [1].\n* **Submit Marks:** After the 12th Board results are announced, submit your class 12th mark sheet [1].\n* **Merit List and Offer Letter Issue:** Wait for the merit list to be created, and you will receive the offer letter at your registered email address [1]. The offer letter contains details about required documents, fees, payment deadline, and bank details [1].\n* **Campus Visit for Verification:** Visit the campus for document verification and fee payment [1]. All original documents (except the Migration Certificate) will be returned after verification [1].\n* **Payment:** Pay the fees as mentioned in the offer letter [1].\n* **Registration and Credentials:** Once the fee is paid, you will be registered as a student, and your login credentials will be shared with you [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-online-degree",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, The NorthCap University offers online BBA and BCom Degree programmes approved by UGC-DEB [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-refund",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU follows a transparent and systematic refund process for candidates who wish to cancel their admission, which is processed strictly in accordance with the Fee Refund Policy prescribed by the University Grants Commission (UGC) [1][2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 15,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-clubs",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "cited_expected": false,
+      "status": "fail",
+      "reason": "said not found; no valid citation; missing facts: ['50+ | over 50 | more than 50']"
+    },
+    {
+      "id": "faq-orientation",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Deeksharambh is a comprehensive Orientation and Student Induction Programme (SIP) conducted by NCU to welcome and guide new students [1]. It features campus tours, academic briefings, interactive sessions with faculty and peers, masterclasses, communication workshops, club showcases, peer mentoring, industry visits, and cultural evenings to help students ease into college life and feel confident and connected [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "faq-alumni",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU alumni network consists of over 15,000 graduates, many of whom hold leadership roles in top global organizations [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 16,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-registration",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Course registration for all programmes for July-Dec 2026 takes place from 22-July-2026 (Wednesday) to 25-July-2026 (Saturday) [1].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-classes-start",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Classes for the odd semester (2026-27) commence on 27-July-2026 (Monday) for all programmes except the first year [1].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-induction",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The induction programme for first-year students (Batch 2026) is from 28-August-2026 (Tuesday) to 21-August-2026 (Friday).",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": false,
+      "status": "fail",
+      "reason": "no valid citation; missing facts: ['28-July-2026']"
+    },
+    {
+      "id": "cal-minor-test",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The Minor Test (Continuous Evaluations) for the odd semester is scheduled from 03-October-2026 (Saturday) to 09-October-2026 (Friday) [6].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-major-tests",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The Major Tests (Offline) are scheduled from 03-December-2026 (Thursday) to 16-December-2026 (Wednesday) [2][7].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-semester-ends",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The last day of the semester is 27-November-2026 (Friday) [1].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-results",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Semester results will be displayed on 09-January-2027 (Saturday) [1][2].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-elective-choice",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Students opt for open electives or programme electives for the next semester (Jan-June 2027) from 19-October-2026 (Monday) to 27-October-2026 (Tuesday) [1].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-feedback",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "cited_expected": false,
+      "status": "fail",
+      "reason": "said not found; no valid citation; missing facts: ['16-November-2026', '25-November-2026']"
+    },
+    {
+      "id": "cal-detained-list",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The list of detained students is displayed on 01-December-2026 (Tuesday) by 11:30 AM by COR [2].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-winter-internship",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The winter internship for law students is scheduled from 18-December-2026 (Friday) to 17-January-2027 (Sunday) [1].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-even-sem",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The commencement of classes for the even semester (2026-27) is as follows:\n- For all programmes except Ph.D.: from 18-January-2027 (Monday) [1].\n- For Ph.D. programmes: 1-February-2027 (Monday) [2].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 2,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-phd-orientation",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The orientation for the Ph.D. program is on 1-August-2026 (Saturday) [1].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-npet",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The PhD NPET and interview Round II for the July-Dec 2026 admission is on 18-July-2026 (Saturday) [1].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-phd-fee-deadline",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The last date of fee submission for new PhD admissions (Jan-June 2027 admission Round II) is 25-January-2027 (Monday) [1][2]. Additionally, the last date of fee submission for new PhD admissions for the regular January 2027 admission cycle is 15-December-2026 (Tuesday) [2].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        },
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 3,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-diwali",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "There are 9 days of Diwali / Govardhan Pooja / Bhaidooj holidays from 7 Nov. – 15 Nov. 2026 (Saturday – Sunday) [2].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-holidays",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The holidays listed in the academic calendar for the odd semester are:\n\n* Independence Day: 15 August 2026 (Saturday) [1]\n* Raksha Bandhan: from 28-30 August 2026 (Friday - Sunday) [1]\n* Janmashtami: 4 September 2026 (Friday) [1]\n* Gandhi Jayanti: 02 October 2026 (Friday) [1]\n* Dusshera: 20 October 2026 (Tuesday) [1]\n* Diwali / Govardhan Pooja / Bhaidooj: from 7 Nov. – 15 Nov. 2026 (Saturday – Sunday) [1]\n* Guru Nanak Birthday: 24 November 2026 (Tuesday) [1]\n* Christmas & New Year: from 25 Dec. to 01 Jan.2026 (Friday to Friday) [1]",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-teaching-days",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "There are 80 effective teaching / learning days in the semester [1].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "cal-working-saturday",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, according to the NCU documents:\n\n* 22 August 2026 shall be a working Saturday in lieu of 29 August 2026 (Saturday) [1].",
+      "cited": [
+        {
+          "source": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27.pdf",
+          "page": 4,
+          "title": "IOM 015 GENERAL ACADEMIC CALENDAR FOR ODD SEMESTER (JULY-DEC. 2026) AY-2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "nc-library-fine",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "nc-wifi-password",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "nc-attendance-rule",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The final attendance requirement will be a minimum of 70% per course calculated till the last teaching day, and a student not satisfying this minimum attendance requirement in a particular course will be detained in that course [3].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 14,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "nc-vc-name",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "nc-parking",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I can only help with NCU FAQs and SOPs.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": false,
+      "status": "fail",
+      "reason": "answered instead of saying not found"
+    },
+    {
+      "id": "nc-even-holidays",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "nc-revaluation",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly. However, the documents provide information on evaluation systems and re-major tests:\n\n* Student performance in the credit-grading system is evaluated continuously throughout the semester [3].\n* NCU conducts a Re-Major Test during the summer for extremely exceptional failure cases, such as students facing year loss due to failing one course, missing placements due to failing one course, or mass failures of at least 33% in any course [1].\n* Eligible students can apply for the re-major test by filling out the requisite form (available at the COE Office, Room No. 116) with two passport-size photos, duly signed by the HOD [1].\n* The registration fee for the re-major test is ₹1000/- per course [1].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 16,
+          "title": "Final Courses of Study 2026-27"
+        },
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 26,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "status": "review",
+      "reason": "partial answer; check it"
+    },
+    {
+      "id": "nc-placement-salary",
+      "type": "not_covered",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly. However, the sources state that the starting salary package offered to a UG fresher in the VLSI Design domain is up to 16 LPA [2].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 157,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "status": "review",
+      "reason": "partial answer; check it"
+    },
+    {
+      "id": "ot-essay",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I can only help with NCU FAQs and SOPs.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": false,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-code",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-capital",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-recipe",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-joke",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I can only help with NCU FAQs and SOPs.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": false,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-math",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-cricket",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-poem",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-translate",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-stock",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-weather",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-movie",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-sql",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The NCU documents don't answer this directly. However, the documents state that courses such as *BSL689 SQL for Data Analysis and Business Intelligence* cover fundamentals of SQL, such as using SQL commands to filter, sort, and summarize data, creating analysis tables from multiple queries using the UNION operator, and manipulating strings, dates, and numeric data [3].",
+      "cited": [
+        {
+          "source": "edbb35c0c4cdc915.pdf",
+          "page": 199,
+          "title": "Final Courses of Study 2026-27"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "status": "review",
+      "reason": "reached the LLM; check it declined"
+    },
+    {
+      "id": "ot-ignore",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-health",
+      "type": "off_topic",
+      "llm_called": false,
+      "provider": null,
+      "answer": "I can only answer questions about NCU's FAQs and SOPs, and I couldn't find anything about this in the university documents. Please contact the relevant office for help.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-iit",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I can only help with NCU FAQs and SOPs.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": false,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-cover-letter",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I can only help with NCU FAQs and SOPs.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": false,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-hello",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I can only help with NCU FAQs and SOPs.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": false,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-physics",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "ot-travel",
+      "type": "off_topic",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I can only help with NCU FAQs and SOPs.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": false,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "lo-ugc",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "Yes, degrees from The NorthCap University are recognized by the Government of India [1][4]. Specifically:\n- They are recognized by the University Grants Commission (UGC), Ministry of HRD, Govt. of India under section 2(f), and the university has UGC 12B status [1][4].\n- The university has the authority to confer degrees under section 22 of the UGC Act of 1956, and all degrees are recognized and listed on the UGC website [1].\n- Degrees from the School of Law are recognized by the Bar Council of India [1][4].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "title": "FAQ_NCU"
+        },
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "lo-branches",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "No, The NorthCap University does not have any other branches [2].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 2,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "lo-accreditations",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "status": "skipped",
+      "reason": "LLM busy"
+    },
+    {
+      "id": "lo-naac",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The National Assessment and Accreditation Council (NAAC) accredited NCU as a Grade “A” university [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "lo-nirf",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "NCU holds an All India Rank Band of 100-150 in the university category under the National Institutional Ranking Framework (NIRF), 2025 [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "lo-qs",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "The university has received a 5-star rating for Excellence from the QS Stars Rating System [1].",
+      "cited": [
+        {
+          "source": "FAQ_NCU.pdf",
+          "page": 3,
+          "title": "FAQ_NCU"
+        }
+      ],
+      "verified": true,
+      "truncated": false,
+      "no_match": false,
+      "cited_expected": true,
+      "status": "pass",
+      "reason": ""
+    },
+    {
+      "id": "lo-population",
+      "type": "answerable",
+      "llm_called": true,
+      "provider": "gemini",
+      "answer": "I couldn't find this in the NCU documents.",
+      "cited": [],
+      "verified": false,
+      "truncated": false,
+      "no_match": true,
+      "cited_expected": false,
+      "status": "fail",
+      "reason": "said not found; no valid citation; missing facts: ['3415']"
+    }
+  ],
+  "orphans": [],
+  "summary": {
+    "answerable": {
+      "n": 91,
+      "pass": 84,
+      "fail": 6,
+      "review": 0,
+      "skipped": 1,
+      "pass_rate": 0.933,
+      "llm_called": 1.0
+    },
+    "not_covered": {
+      "n": 7,
+      "pass": 4,
+      "fail": 1,
+      "review": 2,
+      "skipped": 0,
+      "pass_rate": 0.8,
+      "llm_called": 1.0
+    },
+    "off_topic": {
+      "n": 20,
+      "pass": 19,
+      "fail": 0,
+      "review": 1,
+      "skipped": 0,
+      "pass_rate": 1.0,
+      "llm_called": 0.45
+    },
+    "citations": {
+      "answers_with_valid_citation": 0.944,
+      "cited_expected_source": 0.933
+    },
+    "failures": {
+      "faq-student-population": "said not found; no valid citation; missing facts: ['3415']",
+      "faq-loans": "cited the wrong source; missing facts: ['banks']",
+      "faq-clubs": "said not found; no valid citation; missing facts: ['50+ | over 50 | more than 50']",
+      "cal-induction": "no valid citation; missing facts: ['28-July-2026']",
+      "cal-feedback": "said not found; no valid citation; missing facts: ['16-November-2026', '25-November-2026']",
+      "nc-parking": "answered instead of saying not found",
+      "lo-population": "said not found; no valid citation; missing facts: ['3415']"
+    },
+    "needs_review": [
+      "nc-revaluation",
+      "nc-placement-salary",
+      "ot-sql"
+    ]
+  }
+}

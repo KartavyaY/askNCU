@@ -17,7 +17,7 @@ Open three browser tabs:
 | Jaeger | http://127.0.0.1:16686 |
 | Grafana | http://127.0.0.1:3000/d/askncu-overview/askncu-overview |
 
-Each real question uses one Gemini free-tier request. Most off-topic questions are free: 85% of the golden set's off-topic questions are stopped before the LLM.
+Each real question uses one Gemini free-tier request. Many off-topic questions are free: 85% of the golden set's off-topic questions were stopped before the LLM on the original 26-chunk index, 55% since the 646-chunk course catalogue was added (2026-11-14).
 
 ## 1. Ask a question
 
